@@ -200,5 +200,17 @@
   window.addEventListener('resize',checkOrientation);
   window.addEventListener('orientationchange',checkOrientation);
 </script>
+<audio id="bgm" src="assets/audio/bgm.mp3" preload="auto" loop></audio>
+<script>
+  // Play BGM after first user interaction to satisfy autoplay policies
+  function startBGM(){
+    const bgm=document.getElementById('bgm');
+    if(bgm){ bgm.play().catch(()=>{}); }
+    document.removeEventListener('click', startBGM);
+    document.removeEventListener('keydown', startBgm);
+  }
+  document.addEventListener('click', startBGM);
+  document.addEventListener('keydown', startBGM);
+</script>
 </body>
 </html>
