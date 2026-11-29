@@ -1,0 +1,168 @@
+/**
+ * 溫暖自然系 Web Audio 音效（含動森風角色打字機語音 blip + 清晨滾粥底噪 + 港幣硬幣）
+ */
+window.SOUND = (() => {
+  let ctx = null;
+  let enabled = true;
+  let ambientGain = null;
+  let ambientStarted = false;
+  let voicePitchMult = 1.0;
+  let voiceVolMult = 1.0;
+
+  function ensureCtx() {
+    if (!enabled) return null;
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    if (ctx && !ambientStarted) {
+      startAmbient();
+    }
+    return ctx;
+  }
+
+  function startAmbient() {
+    if (!ctx || ambientStarted) return;
+    ambientStarted = true;
+    try {
+      const sr = ctx.sampleRate;
+      const len = sr * 2;
+      const buf = ctx.createBuffer(1, len, sr);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.03 * white) / 1.03;
+        data[i] = last * 2.2;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 340;
+
+      ambientGain = ctx.createGain();
+      ambientGain.gain.value = enabled ? 0.014 : 0;
+
+      src.connect(filter);
+      filter.connect(ambientGain);
+      ambientGain.connect(ctx.destination);
+      src.start();
+    } catch (_) {}
+  }
+
+  function tone(freq, dur, type = 'sine', vol = 0.07, delay = 0, slideTo = null) {
+    const c = ensureCtx();
+    if (!c) return;
+    const now = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.014);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  // 動森風（Animalese）每字清晰柔和音節：暖音色低通濾波，唔刺耳但每個字都聽得清
+  function voiceBlip(charId = 'uncle_chan') {
+    const c = ensureCtx();
+    if (!c) return;
+    const profiles = (window.GAME_CONFIG && window.GAME_CONFIG.VOICE_PROFILES) || {};
+    const p = profiles[charId] || { baseFreq: 320, spread: 80, type: 'triangle', vol: 0.13 };
+    const f0 = (p.baseFreq + (Math.random() - 0.35) * p.spread) * voicePitchMult;
+    const f1 = f0 * (0.94 + Math.random() * 0.24);
+    const vol = Math.min(0.26, p.vol * voiceVolMult);
+    const now = c.currentTime;
+
+    const osc = c.createOscillator();
+    const osc2 = c.createOscillator();
+    const filter = c.createBiquadFilter();
+    const gain = c.createGain();
+
+    osc.type = p.type;
+    osc.frequency.setValueAtTime(f0, now);
+    osc.frequency.exponentialRampToValueAtTime(f1, now + 0.068);
+
+    // Subtle harmonic layer gives Animal Crossing spoken warmth
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(f0 * 1.5, now);
+    osc2.frequency.exponentialRampToValueAtTime(f1 * 1.48, now + 0.068);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1450, now);
+    filter.Q.value = 1.2;
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+
+    osc.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc2.start(now);
+    osc.stop(now + 0.085);
+    osc2.stop(now + 0.085);
+  }
+
+  return {
+    toggle() {
+      enabled = !enabled;
+      if (ambientGain && ctx) {
+        ambientGain.gain.setTargetAtTime(enabled ? 0.014 : 0, ctx.currentTime, 0.08);
+      }
+      return enabled;
+    },
+    isEnabled() { return enabled; },
+    unlock() { ensureCtx(); },
+    setVoiceParams(pitchMult, volMult) {
+      if (typeof pitchMult === 'number') voicePitchMult = pitchMult;
+      if (typeof volMult === 'number') voiceVolMult = volMult;
+    },
+    voiceBlip,
+    arrive() {
+      tone(659, 0.18, 'sine', 0.045, 0);
+      tone(880, 0.28, 'sine', 0.04, 0.09);
+    },
+    pick() { tone(580, 0.07, 'triangle', 0.055, 0, 660); },
+    chop() {
+      tone(290, 0.045, 'triangle', 0.08, 0, 140);
+      tone(760, 0.03, 'sine', 0.04, 0.01, 420);
+    },
+    drop() { tone(420, 0.09, 'sine', 0.06, 0, 310); },
+    scoop() {
+      tone(270, 0.14, 'sine', 0.07, 0, 410);
+      tone(520, 0.12, 'triangle', 0.045, 0.07);
+    },
+    steamerDone() {
+      tone(523.25, 0.22, 'sine', 0.075, 0);
+      tone(783.99, 0.34, 'sine', 0.065, 0.1);
+    },
+    dialogueTick() {
+      tone(680, 0.055, 'triangle', 0.045, 0, 740);
+    },
+    coin() {
+      tone(1318, 0.11, 'triangle', 0.075, 0);
+      tone(1760, 0.24, 'sine', 0.07, 0.06);
+    },
+    trash() { tone(185, 0.14, 'sine', 0.075, 0, 95); },
+    wrong() {
+      tone(310, 0.11, 'triangle', 0.05, 0);
+      tone(245, 0.14, 'triangle', 0.05, 0.08);
+    }
+  };
+})();

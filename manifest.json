@@ -1,0 +1,10 @@
+{
+  "name": "一碗早茶 · A Bowl of Morning Tea",
+  "short_name": "一碗早茶",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#f6eedc",
+  "theme_color": "#b45309",
+  "description": "香港老粥店單場景模擬經營與社區對話體驗（Assignment 03）"
+}
