@@ -194,6 +194,7 @@
     if (!overlay || !btn || !window.SOUND.preloadVoiceLines) { start(); return; }
 
     let ready = false;
+    overlay.classList.remove('hidden'); // HTML 默认 hidden，必须在預載開始時顯示
     btn.addEventListener('click', () => { if (ready) start(); });
     const srcs = [...new Set(Object.values(MARCO_VOICE_LINES))];
     window.SOUND.preloadVoiceLines(srcs, (done, total) => {
