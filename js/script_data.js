@@ -22,9 +22,10 @@ window.LEVEL_DATA = {
           name: '陳伯',
           tutorial: true,
           order: ['plain_congee', 'youtiao'],
-          postServeLines: [
-            '早晨呀老闆，呢碗白粥夠晒綿，配油炸鬼最正。',
-            '我飲完先慢慢行去覆診啦。'
+          departLines: [
+            '多謝晒呀老闆！開咗咁多年，啲嘢食又唔係成日加價，我哋先至食得起。',
+            '最緊要係，嚟到你又肯陪我哋班老野傾下計。',
+            '如果唔係，留喺屋企真係悶到發溫！'
           ],
           coldLine: '哎呀，今日碗粥微涼咗少少呀…',
           memoryQuote: '「呢碗白粥夠晒綿，飲完先慢慢行去覆診。」—— 陳伯'

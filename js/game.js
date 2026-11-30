@@ -1240,7 +1240,7 @@
       uid,
       charScale,
       remainingOrder: normalizedOrder,
-      phase: 'waiting', // waiting -> leaving（送齊即走；postStory / paying 已停用，只剩 GAME_TEST_API.triggerCoins 會用到）
+      phase: 'waiting', // waiting -> leaving（送齊即走）；配咗 departLines 嘅客人（開局陳伯）會先進 'farewell' 講完告別對白再走
       orderRevealed: !cfg.isUsualOrder,
       storyStage: null, // 'pre' | 'arrival' | 'post' | null
       storyIndex: 0,
@@ -1440,7 +1440,7 @@
     if (!actor || !actor.storyStage) return null;
     if (actor.storyStage === 'pre') return actor.preOrderLine || null;
     if (actor.storyStage === 'arrival') return (actor.arrivalLines && actor.arrivalLines[actor.storyIndex]) || null;
-    if (actor.storyStage === 'post') return (actor.postServeLines && actor.postServeLines[actor.storyIndex]) || null;
+    if (actor.storyStage === 'post') return (actor.departLines && actor.departLines[actor.storyIndex]) || null;
     return null;
   }
 
@@ -1581,15 +1581,16 @@
 
     if (actor.storyStage === 'post') {
       actor.storyIndex += 1;
-      if (!actor.postServeLines || actor.storyIndex >= actor.postServeLines.length) {
+      if (!actor.departLines || actor.storyIndex >= actor.departLines.length) {
         actor.storyStage = null;
         if (actor.memoryQuote && !state.memoryQuotes.includes(actor.memoryQuote)) {
           state.memoryQuotes.push(actor.memoryQuote);
         }
-        if (actor.phase === 'postStory') {
-          actor.phase = 'paying';
+        // 告別台詞講完 → 直接離開（唔再有 paying 收錢環節）
+        if (actor.phase === 'farewell') {
           window.SOUND.steamerDone();
-          updateActorDOM(actor);
+          dismissActor(actor);
+          return;
         }
       }
       startTypewriter(actor, getActiveStoryText(actor));
@@ -2272,17 +2273,22 @@
     updateActorDOM(actor);
   }
 
-  // 送齊食物 → 直接走人（結算照計入帳，只係冇收錢同對話環節）
+  // 送齊食物 → 結算入帳；有告別台詞就先講完再走（開局陳伯），其餘客人照舊即刻離開
   function finishServedActor(actor, waitForCard = false) {
     if (!actor || actor.phase === 'leaving') return;
 
     const settle = () => {
       if (actor.phase === 'leaving') return;
       actor.storyStage = null;
-      window.SOUND.steamerDone();
       state.dayEarnings += actor.billTotal || 0;
       state.totalServed += 1;
       renderHUD();
+
+      if (actor.departLines && actor.departLines.length > 0) {
+        startFarewell(actor);
+        return;
+      }
+      window.SOUND.steamerDone();
       dismissActor(actor);
     };
 
@@ -2297,6 +2303,22 @@
         settle();
       }
     }, 120);
+  }
+
+  // 餐後告別：一句一句講，講完最後一句先離開（只有配咗 departLines 嘅客人才行呢條路）
+  function startFarewell(actor) {
+    if (!actor || actor.phase === 'leaving' || !actor.departLines?.length) return;
+    const lines = [];
+    // 收到放涼咗嘅粥，先講返一句（原本就有嘅反應，隨對話一併保留）
+    if (actor.receivedColdCongee && actor.coldLine) lines.push(actor.coldLine);
+    lines.push(...actor.departLines);
+
+    actor.departLines = lines;
+    actor.phase = 'farewell';
+    actor.storyStage = 'post';
+    actor.storyIndex = 0;
+    updateActorDOM(actor);
+    requestSpeak(actor);
   }
 
   function triggerWrongHint(actor) {
@@ -2325,6 +2347,11 @@
   function dismissActor(actor) {
     if (!actor || actor.phase === 'leaving') return;
     actor.phase = 'leaving';
+    // 徹底收尾：清走故事階段、打字機與殘留文字，避免離場時仲有半句對白浮喺度
+    actor.storyStage = null;
+    actor.storyIndex = 0;
+    actor.typedFullText = '';
+    actor.typeDone = true;
     if (actor.typeTimer) {
       clearInterval(actor.typeTimer);
       actor.typeTimer = null;
@@ -2333,9 +2360,20 @@
       actor.coinEl.remove();
       actor.coinEl = null;
     }
-    // 隱藏氣泡並對現有 DOM 加上 is-leaving，向左平緩步出漸隱！
-    actor.el?.querySelector('.order-bubble')?.classList.add('hidden');
-    actor.el?.querySelector('.story-bubble')?.classList.add('hidden');
+    // 隱藏氣泡並清空內容 + 關掉點擊，離場淡出時唔會再閃返半句
+    const ob = actor.el?.querySelector('.order-bubble');
+    if (ob) {
+      ob.classList.add('hidden');
+      ob.innerHTML = '';
+    }
+    const sb = actor.el?.querySelector('.story-bubble');
+    if (sb) {
+      sb.classList.add('hidden');
+      sb.style.pointerEvents = 'none';
+      const typedEl = sb.querySelector('.story-typed');
+      if (typedEl) typedEl.textContent = '';
+      sb.querySelector('.story-advance-dot')?.classList.add('hidden');
+    }
     actor.el?.classList.remove('is-present');
     actor.el?.classList.add('is-leaving');
 
@@ -2429,7 +2467,10 @@
     const isFirstEver = tutCust.id === 's1_c1';
     if (!isFirstEver && idleSec < 1.8) return null;
 
-    // 送齊食物即離場（唔再有 postStory 對話／paying 收錢階段），所以只需處理 waiting
+    // 告別對白階段：提示玩家點氣泡繼續（講完最後一句先會離開）
+    if (tutCust.phase === 'farewell' && tutCust.storyStage === 'post') {
+      return { from: `#actor-${tutCust.uid} .story-bubble`, to: null };
+    }
     if (tutCust.phase !== 'waiting') return null;
 
     const needed = tutCust.remainingOrder.find(o => !o.served);
