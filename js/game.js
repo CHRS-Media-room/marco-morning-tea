@@ -2471,6 +2471,13 @@
   function computeActiveHint(now) {
     if (state.sandboxMode || state.cardPaused) return null;
 
+    // 有對話氣泡時一律不顯示引導手指，避免遮住文字／干擾閱讀
+    const anyBubbleOpen = state.actors.some(a => {
+      const sb = a.el?.querySelector('.story-bubble');
+      return sb && !sb.classList.contains('hidden');
+    });
+    if (anyBubbleOpen) return null;
+
     const tutCust = state.actors.find(a => a.tutorial && a.phase !== 'leaving')
       || state.actors.find(a => a.phase !== 'leaving');
     if (!tutCust) return null;
@@ -2479,10 +2486,6 @@
     const isFirstEver = tutCust.id === 's1_c1';
     if (!isFirstEver && idleSec < 1.8) return null;
 
-    // 告別對白階段：提示玩家點氣泡繼續（講完最後一句先會離開）
-    if (tutCust.phase === 'farewell' && tutCust.storyStage === 'post') {
-      return { from: `#actor-${tutCust.uid} .story-bubble`, to: null };
-    }
     if (tutCust.phase !== 'waiting') return null;
 
     const needed = tutCust.remainingOrder.find(o => !o.served);
