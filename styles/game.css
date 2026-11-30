@@ -188,33 +188,6 @@ html, body {
   transform: translateY(-10%) scale(1.02);
 }
 
-/* Poetic Day-Start Title Fade */
-.day-banner {
-  position: absolute;
-  top: 12%;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 50;
-  background: rgba(252, 246, 233, 0.94);
-  border: 2px solid #9e7a54;
-  border-radius: 999px;
-  padding: 6px 22px;
-  font-size: clamp(13px, 1.5vw, 18px);
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  color: var(--ink);
-  box-shadow: var(--shadow-soft);
-  pointer-events: none;
-  animation: dayFade 2.6s ease forwards;
-}
-
-@keyframes dayFade {
-  0% { opacity: 0; transform: translateX(-50%) translateY(-6px); }
-  16% { opacity: 1; transform: translateX(-50%) translateY(0); }
-  78% { opacity: 1; transform: translateX(-50%) translateY(0); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(-4px); }
-}
-
 /* =========================================================
    LAYER 2 & 3: DYNAMIC CUSTOMER ACTORS BEHIND FOREGROUND COUNTER
    ========================================================= */

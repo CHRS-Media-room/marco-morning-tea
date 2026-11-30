@@ -37,7 +37,6 @@
   // DOM Elements
   const elStage = document.getElementById('stage');
   const elHudDay = document.getElementById('hud-day');
-  const elDayBanner = document.getElementById('day-banner');
   const elCustomerZone = document.getElementById('customer-zone');
   const elCounterZone = document.getElementById('counter-zone');
   const elCoinsLayer = document.getElementById('coins-layer');
@@ -1082,15 +1081,6 @@
     elOverlayTitle?.classList.add('hidden');
     elOverlaySummary?.classList.add('hidden');
     elOverlayRecipe?.classList.add('hidden');
-
-    if (elDayBanner) {
-      elDayBanner.textContent = dayCfg.title;
-      elDayBanner.classList.remove('hidden');
-      elDayBanner.style.animation = 'none';
-      void elDayBanner.offsetWidth;
-      elDayBanner.style.animation = '';
-      setTimeout(() => elDayBanner.classList.add('hidden'), 2650);
-    }
 
     buildCounterStations();
     renderHUD();
