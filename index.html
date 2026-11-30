@@ -201,7 +201,7 @@
 
   <script src="js/config.js?v=39"></script>
   <script src="js/sprites.js?v=49"></script>
-  <script src="js/audio.js?v=33"></script>
+  <script src="js/audio.js?v=34"></script>
   <script src="js/script_data.js?v=47"></script>
   <script src="js/game.js?v=61"></script>
     <div id="orientation-warning" class="orientation-warning">请横向使用手机（横屏）</div>
@@ -221,9 +221,13 @@
 <audio id="bgm" src="assets/audio/bgm.mp3" preload="auto" loop></audio>
 <script>
   // Play BGM after first user interaction to satisfy autoplay policies
+  // 标記 autoStarted：SOUND.toggle() 靜音／開聲時要先 pause、再按呢個標記播返
   function startBGM(){
     const bgm=document.getElementById('bgm');
-    if(bgm){ bgm.play().catch(()=>{}); }
+    if(bgm){
+      bgm.dataset.autoStarted='1';
+      if(!window.SOUND || window.SOUND.isEnabled()) bgm.play().catch(()=>{});
+    }
     document.removeEventListener('click', startBGM);
     document.removeEventListener('keydown', startBGM);
   }

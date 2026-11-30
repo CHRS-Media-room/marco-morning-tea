@@ -16,20 +16,29 @@ window.SOUND = (() => {
   let fadingAudio = null; // 正在淡出的 audio：同一句再播時要即時取消淡出
   const audioCache = new Map(); // src -> HTMLAudioElement：預載入後重用，第一句唔使等下載
   const VOICE_FADE_MS = 420;
+  let bgmAudio = null; // <audio id="bgm">：声音开关必须一并控制，否则静音后 BGM 照播
+
+  function stopVoiceAudio(audio) {
+    if (!audio) return;
+    try { audio.pause(); audio.currentTime = 0; } catch (_) { }
+    try { audio.volume = 1; } catch (_) { }
+  }
 
   function fadeOutVoiceLine() {
     pendingVoiceAudio = null;
+    const audio = currentVoiceAudio;
+    if (!audio) return; // 已經喺度淡出嘅句唔好再踩，交返畀原本條 timer 完成
+    // 若上一句仍未淡完：先完全停佢，避免兩條 timer 互相干擾、音量卡喺中間
     if (voiceFadeTimer) {
       clearInterval(voiceFadeTimer);
       voiceFadeTimer = null;
+      if (fadingAudio && fadingAudio !== audio) stopVoiceAudio(fadingAudio);
     }
-    const audio = currentVoiceAudio;
-    if (!audio) return;
     currentVoiceAudio = null;
     fadingAudio = audio;
     const startVol = (typeof audio.volume === 'number' && audio.volume > 0) ? audio.volume : 1;
-    const startAt = (window.performance && performance.now) ? performance.now() : Date.now();
     const nowFn = () => ((window.performance && performance.now) ? performance.now() : Date.now());
+    const startAt = nowFn();
     voiceFadeTimer = setInterval(() => {
       const p = Math.min(1, (nowFn() - startAt) / VOICE_FADE_MS);
       try { audio.volume = Math.max(0, startVol * (1 - p)); } catch (_) { }
@@ -37,7 +46,7 @@ window.SOUND = (() => {
         clearInterval(voiceFadeTimer);
         voiceFadeTimer = null;
         if (fadingAudio === audio) fadingAudio = null;
-        try { audio.pause(); audio.currentTime = 0; } catch (_) { }
+        stopVoiceAudio(audio);
       }
     }, 30);
   }
@@ -81,16 +90,17 @@ window.SOUND = (() => {
   }
 
   function playVoiceLine(src) {
-    // 上一句先淡出，新一句先播出黎；交叉淡化，聽落唔會「啪」一聲斷掉
-    fadeOutVoiceLine();
-    if (!enabled || !src) return;
+    if (!enabled || !src) { fadeOutVoiceLine(); return; }
     const audio = getVoiceAudio(src);
-    // 同一句被再次播放時，先取消未完嘅淡出並還原音量
+    // 同一句被再次播放：取消未完嘅淡出，由頭重播；唔係就讓上一句自然淡完，交叉播放
     if (voiceFadeTimer && fadingAudio === audio) {
       clearInterval(voiceFadeTimer);
       voiceFadeTimer = null;
       fadingAudio = null;
     }
+    // 已在淡出嘅舊句交返畀原本 timer 完成（交叉淡化），唔好喺呢度砍斷
+    // 目前在播嘅係另一句：照樣淡出
+    if (currentVoiceAudio && currentVoiceAudio !== audio) fadeOutVoiceLine();
     if (pendingVoiceAudio === audio) pendingVoiceAudio = null;
     try { audio.currentTime = 0; } catch (_) { }
     audio.volume = 1;
@@ -223,7 +233,21 @@ window.SOUND = (() => {
   return {
     toggle() {
       enabled = !enabled;
-      if (!enabled) fadeOutVoiceLine();
+      if (!bgmAudio) bgmAudio = document.getElementById('bgm');
+      if (!enabled) {
+        fadeOutVoiceLine();
+        // BGM 係獨立 <audio>，唔歸 Web Audio ambientGain 管：一定要自己 pause，否則靜音後照播
+        if (bgmAudio) {
+          bgmAudio.dataset.mutedByGame = '1';
+          bgmAudio.pause();
+        }
+      } else {
+        // 開返聲：先解鎖 audio context，再喺玩家手勢入面將 BGM 播返
+        ensureCtx();
+        if (bgmAudio && bgmAudio.dataset.autoStarted === '1') {
+          bgmAudio.play().catch(() => { });
+        }
+      }
       if (ambientGain && ctx) {
         ambientGain.gain.setTargetAtTime(enabled ? 0.014 : 0, ctx.currentTime, 0.08);
       }
