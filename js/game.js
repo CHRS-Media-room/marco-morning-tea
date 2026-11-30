@@ -20,6 +20,8 @@
   };
   function playMarcoVoice(text) {
     const src = MARCO_VOICE_LINES[text];
+    // 記住「當前畫面上呢句」嘅配音：靜音後開聲只補播真正仲喺度嗰句
+    if (window.SOUND.setCurrentLineVoice) window.SOUND.setCurrentLineVoice(src || null);
     if (!src) return false;
     window.SOUND.playVoiceLine(src);
     return true;
@@ -522,8 +524,11 @@
       showStudent: false,
       showElderOnStart: false,
       epilogueParagraphs: [
-        '希望以第一人稱視角進入調查對象嘅店舖，由觀察環境到留意長者互動交流，透過圖片、錄影一些互動的過程、手工食物製作的過程，我認為是能有效延伸去學習和了解這種種因素如何構成我更加深層研究到以服務老人為中心的空間，而非單純地片面了解有些什麼特色的佈局保留下來，而是更深入地學習這些環境背景如何形成我的深層研究到以服務老人為中心的空間。',
-        '學習過程（方法）：親身進入研究店舖，進行觀察並拍攝／錄音，將發現分類，持續觀察店鋪內長者／顧客的活動軌跡，又由 handmade food 入手，嘗試思考其存在意義，後希望透過簡單故事和交互網站形式，將前面觀察到的對象和環境展現出來，將單一表面的元素融合為一個發現，再 prove 構成老人長者為中心。'
+        '我選擇以第一人稱視角走進早茶店現場，不單純停留在旁觀環境布局，而是沉浸式地踏進這個充滿日常氣息的空間。',
+        '透過親身駐場觀察、拍攝影像、記錄長者之間的互動節奏，以及手作食物的製作流程，我不再只片面看店內保留了哪些舊式裝潢、傳統元素。',
+        '相反，我透過持續的現場紀錄、活動軌跡觀察、細節分類，慢慢理解：<br>這些看似零散的環境、食物、人際習慣，如何互相疊加、互相配合，<br>共同建構出一個以長者需求為核心的非正式社區服務空間。',
+        '我亦從手工食物、老舖運作節律切入，推敲這些傳統細節的存在意義，解讀它們如何支撐長者的日常停留、社交與生活節奏。',
+        '最後，我透過簡單的故事敘述與互動網站形式，<br>把原本單一、表面、獨立的空間元素重新整合為一套完整的空間邏輯，<br>用以證明：這間早茶店，不只是飲食場所，<br>更是由長者生活習慣、空間設計、傳統飲食文化共同養成、以長者為中心的社區系統。'
       ],
       lines: []
     }
@@ -867,8 +872,8 @@
       e.stopPropagation();
       if (!introState || introState.closing || introState.transitioning) return;
       window.SOUND.unlock();
-      // 玩家再點擊：正在播嘅配音即時開始淡出（下一句如有配音會重新播放）
-      window.SOUND.fadeOutVoiceLine();
+      // 唔好喺每次點擊都淡出配音：點擊好多時只係「跳過打字」而非換句，
+      // 一刀切淡出會令當前句配音消失又唔會重播 → 就係「有時冇聲」嘅主因。
 
       const sc = scenes[introState.sceneIdx];
       // 純畫面鏡頭（例如第 2 幕招牌、結尾自述畫面）：點擊直接漸黑切入下一幕／結束
@@ -903,6 +908,8 @@
         window.SOUND.dialogueTick();
         return;
       }
+      // 真正要換句／換幕：先淡出上一句配音，下一句如有配音會重新播放
+      window.SOUND.fadeOutVoiceLine();
       window.SOUND.dialogueTick();
       showLine(introState.lineIdx + 1, false);
     };
@@ -1085,8 +1092,7 @@
       e.stopPropagation();
       if (!stageIntroState || stageIntroState.closing) return;
       window.SOUND.unlock();
-      // 玩家再點擊：當前配音開始淡出，下一句如有配音會重新播放
-      window.SOUND.fadeOutVoiceLine();
+      // 跳過打字嗰下點擊唔好掐掉配音，只喺真正換句時先淡出
 
       if (!stageIntroState.started) {
         if (stageIntroState.startTimeout) {
@@ -1106,6 +1112,8 @@
         window.SOUND.dialogueTick();
         return;
       }
+      // 真正換句：先淡出上一句配音
+      window.SOUND.fadeOutVoiceLine();
       window.SOUND.dialogueTick();
       showStageLine(stageIntroState.lineIdx + 1, false);
     };

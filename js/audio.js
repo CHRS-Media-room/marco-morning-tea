@@ -9,14 +9,30 @@ window.SOUND = (() => {
   let voicePitchMult = 1.0;
   let voiceVolMult = 1.0;
 
-  // Marco 真人配音：開始顯示台詞時完整播放；玩家再次點擊時平滑淡出，唔好硬切
+  // Marco 真人配音：開始顯示台詞時完整播放；換到下一句／下一幕時先淡出
   let currentVoiceAudio = null;
   let pendingVoiceAudio = null; // 瀏覽器自動播放政策擋住第一句時，等第一次點擊用同一個 audio 補播
+  let pendingVoiceSrc = null;
+  let pendingVoiceToken = 0;
+  let lastVoiceSrc = null;      // 最近一次請求嘅配音，靜音後開聲可用同一句補播
+  let currentLineVoiceSrc = null; // 當前畫面顯示緊嗰句嘅配音（由 game.js 更新）
+  let voiceSeq = 0;             // 每次 playVoiceLine 派一個 token，舊句嘅非同步重試唔會復活
   const audioCache = new Map(); // src -> HTMLAudioElement：預載入後重用，第一句唔使等下載
   const activeFades = new Map(); // audio -> timer：每句各自一條淡出 timer，快速連點都唔會漏停
+  const voiceTimers = new Map(); // audio -> { retry, watchdog }：播放失敗自救 + 播唔出聲睇門狗
   const VOICE_FADE_MS = 420;
+  const VOICE_MAX_RETRY = 4;
   const BGM_VOLUME = 0.42; // BGM 調細聲：唔好蓋過 Marco 嘅真人配音
   let bgmAudio = null; // <audio id="bgm">：声音开关必须一并控制，否则静音后 BGM 照播
+
+  function clearVoiceTimers(audio) {
+    const t = voiceTimers.get(audio);
+    if (t) {
+      if (t.retry) clearTimeout(t.retry);
+      if (t.watchdog) clearTimeout(t.watchdog);
+      voiceTimers.delete(audio);
+    }
+  }
 
   function applyBgmVolume() {
     if (!bgmAudio) bgmAudio = document.getElementById('bgm');
@@ -33,10 +49,13 @@ window.SOUND = (() => {
     if (!audio) return;
     const fade = activeFades.get(audio);
     if (fade) { clearInterval(fade.timer); activeFades.delete(audio); }
+    // 作廢 token：之前嗰句遗留嘅非同步重試／睇門狗唔好再復活呢個 audio
+    audio.__voiceToken = 0;
+    clearVoiceTimers(audio);
     try { audio.pause(); audio.currentTime = 0; } catch (_) { }
     try { audio.volume = 1; } catch (_) { }
     if (currentVoiceAudio === audio) currentVoiceAudio = null;
-    if (pendingVoiceAudio === audio) pendingVoiceAudio = null;
+    if (pendingVoiceAudio === audio) { pendingVoiceAudio = null; pendingVoiceSrc = null; }
   }
 
   // 每句配音各自一條淡出 timer：快速連點跳過時，唔會因共用 timer 被覆蓋而漏停
@@ -61,15 +80,19 @@ window.SOUND = (() => {
 
   function fadeOutVoiceLine() {
     pendingVoiceAudio = null;
+    pendingVoiceSrc = null;
     const audio = currentVoiceAudio;
     currentVoiceAudio = null;
+    if (audio) { audio.__voiceToken = 0; clearVoiceTimers(audio); }
     fadeOutVoiceAudio(audio);
   }
 
   // 場景切換／結尾／重開／靜音：即時停晒所有配音，唔留任何殘留
   function stopAllVoices() {
     pendingVoiceAudio = null;
+    pendingVoiceSrc = null;
     currentVoiceAudio = null;
+    currentLineVoiceSrc = null;
     activeFades.forEach((entry) => clearInterval(entry.timer));
     activeFades.clear();
     audioCache.forEach((audio) => stopVoiceAudio(audio));
@@ -86,6 +109,7 @@ window.SOUND = (() => {
   }
 
   // 開場前先把所有台詞語音載入：之後每次播放都直接用已緩衝嘅 audio，第一句即播、唔會空白
+  // 載入失敗唔好當 ready：主動重新 load，並標記失敗畀播放階段再補一次，杜絕「有時冇聲」
   function preloadVoiceLines(srcs, onProgress) {
     const list = [...new Set((srcs || []).filter(Boolean))];
     if (!list.length) { if (onProgress) onProgress(0, 0); return Promise.resolve(); }
@@ -96,21 +120,82 @@ window.SOUND = (() => {
     };
     return Promise.all(list.map(src => new Promise((resolve) => {
       const audio = getVoiceAudio(src);
-      if (audio.__voiceReady || audio.readyState >= 3) { tick(); resolve(); return; }
+      if ((audio.__voiceReady && !audio.error) || audio.readyState >= 3) { tick(); resolve(); return; }
       let settled = false;
-      const finish = () => {
+      let tries = 0;
+      const finish = (failed) => {
         if (settled) return;
         settled = true;
-        audio.__voiceReady = true;
+        audio.removeEventListener('error', onError);
+        audio.__voiceReady = !failed;
+        audio.__voiceLoadFailed = !!failed;
         tick();
         resolve();
       };
-      audio.addEventListener('canplaythrough', finish, { once: true });
-      audio.addEventListener('loadeddata', finish, { once: true });
-      audio.addEventListener('error', finish, { once: true });
+      const onError = () => {
+        if (settled) return;
+        if (tries < 2) { tries += 1; try { audio.load(); } catch (_) { finish(true); } }
+        else finish(true);
+      };
+      audio.addEventListener('canplaythrough', () => finish(false), { once: true });
+      audio.addEventListener('loadeddata', () => finish(false), { once: true });
+      audio.addEventListener('error', onError);
       audio.load();
-      setTimeout(finish, 8000); // 網絡慢／檔案出錯都要放玩家入去，唔好卡死
+      setTimeout(() => finish(!!audio.error), 8000); // 網絡慢／檔案出錯都要放玩家入去，唔好卡死
     })));
+  }
+
+  // 播放失敗自救：play() reject / 載入失敗 / resolve 咗但其實冇喺度播，都自動重試；
+  // 用 token 保證「已經被下一句取代」嘅舊重試唔會復活，唔會兩把聲疊埋，亦唔會漏播。
+  function scheduleVoiceRetry(audio, src, token, attempt) {
+    if (attempt > VOICE_MAX_RETRY || token !== audio.__voiceToken || !enabled) return;
+    const t = voiceTimers.get(audio) || {};
+    if (t.retry) clearTimeout(t.retry);
+    t.retry = setTimeout(() => {
+      t.retry = null;
+      if (token !== audio.__voiceToken || !enabled) return;
+      attemptVoicePlay(audio, src, token, attempt);
+    }, 160 + attempt * 160);
+    voiceTimers.set(audio, t);
+  }
+
+  function attemptVoicePlay(audio, src, token, attempt) {
+    if (token !== audio.__voiceToken || !enabled) return;
+    const t = voiceTimers.get(audio) || {};
+    if (t.watchdog) { clearTimeout(t.watchdog); t.watchdog = null; }
+    // 檔案未載好或載入失敗：先重新 load 再播，唔好靜靜地冇聲
+    if (audio.error || audio.__voiceLoadFailed || audio.readyState < 2) {
+      try { audio.load(); audio.__voiceLoadFailed = false; } catch (_) { }
+    }
+    try { audio.currentTime = 0; } catch (_) { }
+    try { audio.volume = 1; } catch (_) { }
+    let p;
+    try { p = audio.play(); } catch (_) {
+      scheduleVoiceRetry(audio, src, token, attempt + 1);
+      return;
+    }
+    if (p && typeof p.catch === 'function') {
+      p.catch((err) => {
+        if (token !== audio.__voiceToken || !enabled) return;
+        const name = (err && err.name) || '';
+        if (name === 'NotAllowedError' || name === 'SecurityError') {
+          // 自動播放政策：記住同一個 Audio，等下一次用戶手勢 unlock() 補播
+          pendingVoiceAudio = audio;
+          pendingVoiceSrc = src;
+          pendingVoiceToken = token;
+          return;
+        }
+        scheduleVoiceRetry(audio, src, token, attempt + 1);
+      });
+    }
+    // 睇門狗：有啲情況 play() resolve 咗但元素其實 still paused（解碼失敗／被系統暫停）
+    t.watchdog = setTimeout(() => {
+      if (token !== audio.__voiceToken || !enabled) return;
+      if (audio.paused && audio.currentTime < 0.05) {
+        scheduleVoiceRetry(audio, src, token, attempt + 1);
+      }
+    }, 700);
+    voiceTimers.set(audio, t);
   }
 
   function playVoiceLine(src) {
@@ -125,7 +210,10 @@ window.SOUND = (() => {
     audioCache.forEach((a) => {
       if (a !== audio && !a.paused) fadeOutVoiceAudio(a);
     });
-    if (pendingVoiceAudio === audio) pendingVoiceAudio = null;
+    if (pendingVoiceAudio === audio) { pendingVoiceAudio = null; pendingVoiceSrc = null; }
+    const token = ++voiceSeq;
+    audio.__voiceToken = token;
+    lastVoiceSrc = src;
     try { audio.currentTime = 0; } catch (_) { }
     audio.volume = 1;
     currentVoiceAudio = audio;
@@ -135,13 +223,30 @@ window.SOUND = (() => {
         if (currentVoiceAudio === audio) currentVoiceAudio = null;
       });
     }
-    const p = audio.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(() => {
-        // 唔新建第二個 Audio：保留同一個，等用户第一次點擊時重試，否則會兩把聲疊埋
-        if (currentVoiceAudio === audio) pendingVoiceAudio = audio;
-      });
-    }
+    attemptVoicePlay(audio, src, token, 1);
+  }
+
+  // 靜音後開聲、或畫面停留在某一句時補播：由 game.js 傳入當前句嘅 src
+  function resumeVoiceLine(src) {
+    if (!enabled || !src) return;
+    const audio = getVoiceAudio(src);
+    if (currentVoiceAudio === audio && !audio.paused && audio.volume > 0.05) return;
+    playVoiceLine(src);
+  }
+
+  // game.js 每顯示一句就更新「當前句」，靜音後開聲只補播真正仲喺畫面上嗰句
+  function setCurrentLineVoice(src) {
+    currentLineVoiceSrc = src || null;
+  }
+
+  // 任何用戶手勢都即刻補播被自動播放政策擋住嗰句；用 capture phase，
+  // 唔會被 game.js 嘅 stopPropagation 攔低（劇情／吧台過場都會 stopPropagation）。
+  if (typeof document !== 'undefined') {
+    const retryOnGesture = () => {
+      if (pendingVoiceAudio && window.SOUND && window.SOUND.unlock) window.SOUND.unlock();
+    };
+    document.addEventListener('pointerdown', retryOnGesture, true);
+    document.addEventListener('keydown', retryOnGesture, true);
   }
 
   function ensureCtx() {
@@ -271,6 +376,10 @@ window.SOUND = (() => {
         if (bgmAudio && bgmAudio.dataset.autoStarted === '1') {
           bgmAudio.play().catch(() => { });
         }
+        // 靜音期間被 fade 走嘅當前句，開聲即刻補播（否則呢句永遠冇聲）。
+        // 只補播「當前畫面」嗰句：無配音嘅句子 currentLineVoiceSrc 係 null，
+        // 唔好退回 lastVoiceSrc，否則會喺阿伯台詞上錯播返上一句 Marco。
+        if (!currentVoiceAudio && currentLineVoiceSrc) resumeVoiceLine(currentLineVoiceSrc);
       }
       if (ambientGain && ctx) {
         ambientGain.gain.setTargetAtTime(enabled ? 0.014 : 0, ctx.currentTime, 0.08);
@@ -281,15 +390,21 @@ window.SOUND = (() => {
     applyBgmVolume,
     preloadVoiceLines,
     playVoiceLine,
+    resumeVoiceLine,
+    setCurrentLineVoice,
     fadeOutVoiceLine,
     stopAllVoices,
     unlock() {
       ensureCtx();
-      // 第一句被自動播放政策擋住時，玩家第一次點擊即刻用同一個 audio 補播
+      // 第一句被自動播放政策擋住時，玩家第一次點擊即刻用同一個 audio 補播；
+      // 用返原本 token，唔會同之後新一句嘅播放撞車
       if (pendingVoiceAudio) {
         const audio = pendingVoiceAudio;
+        const src = pendingVoiceSrc;
+        const token = pendingVoiceToken;
         pendingVoiceAudio = null;
-        audio.play().catch(() => { });
+        pendingVoiceSrc = null;
+        if (token === audio.__voiceToken && enabled) attemptVoicePlay(audio, src, token, 1);
       }
     },
     setVoiceParams(pitchMult, volMult) {
