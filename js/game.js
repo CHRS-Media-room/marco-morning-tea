@@ -85,16 +85,25 @@
         startDay(d - 1);
       });
     });
-    document.getElementById('btn-recipe')?.addEventListener('click', openRecipeModal);
     document.getElementById('btn-close-recipe')?.addEventListener('click', () => {
       elOverlayRecipe?.classList.add('hidden');
     });
 
+    // 全域聲音開關（固定在右上角，開場／遊戲／結局過場都見到）
     const btnSound = document.getElementById('btn-sound');
+    const syncSoundBtn = () => {
+      if (!btnSound) return;
+      const on = window.SOUND.isEnabled ? window.SOUND.isEnabled() : true;
+      btnSound.dataset.sound = on ? 'on' : 'off';
+      btnSound.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btnSound.setAttribute('aria-label', on ? '關閉音效' : '開啟音效');
+    };
     btnSound?.addEventListener('click', () => {
-      const on = window.SOUND.toggle();
-      btnSound.textContent = on ? '🔊' : '🔇';
+      window.SOUND.unlock();
+      window.SOUND.toggle();
+      syncSoundBtn();
     });
+    syncSoundBtn();
 
     // 點擊背景／空白區域也可直接推進正在進行嘅對話（不需只點對話框！）
     elStage?.addEventListener('pointerdown', (e) => {
@@ -106,6 +115,7 @@
         e.target.closest('.coin-collect-btn') ||
         e.target.closest('.story-bubble') ||
         e.target.closest('.hud-bar') ||
+        e.target.closest('.sound-toggle') ||
         e.target.closest('.overlay-backdrop') ||
         e.target.closest('.tuner-panel')
       ) {

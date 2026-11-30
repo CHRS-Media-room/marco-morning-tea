@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="一碗早茶" />
   <link rel="manifest" href="manifest.json" />
   <title>一碗早茶 · 老港粥店</title>
-  <link rel="stylesheet" href="styles/game.css?v=49" />
+  <link rel="stylesheet" href="styles/game.css?v=50" />
     <style>
       .orientation-warning {
         position: fixed;
@@ -33,10 +33,6 @@
       <header class="hud-bar">
         <div class="hud-left">
           <div class="hud-pill hud-day" id="hud-day">☀ 朝早</div>
-        </div>
-        <div class="hud-right">
-          <button type="button" class="hud-icon-btn" id="btn-sound" aria-label="音效開關">🔊</button>
-          <button type="button" class="hud-icon-btn" id="btn-recipe" aria-label="圖示菜譜">?</button>
         </div>
       </header>
 
@@ -176,6 +172,19 @@
         </div>
       </div>
 
+      <!-- 全域聲音開關：固定在畫面右上角，開場／遊戲／結局過場都見到 -->
+      <button type="button" class="sound-toggle" id="btn-sound" data-sound="on" aria-label="音效開關" aria-pressed="true">
+        <svg class="sound-ico sound-ico-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 9.4h3.1L12 5.5v13L7.1 14.6H4z" fill="currentColor" />
+          <path d="M15.3 9.1a4 4 0 0 1 0 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+          <path d="M18.2 6.4a7.7 7.7 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+        </svg>
+        <svg class="sound-ico sound-ico-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 9.4h3.1L12 5.5v13L7.1 14.6H4z" fill="currentColor" />
+          <path d="M15.4 8.9l6 6M21.4 8.9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+
     </div>
   </div>
 
@@ -183,7 +192,7 @@
   <script src="js/sprites.js?v=48"></script>
   <script src="js/audio.js?v=30"></script>
   <script src="js/script_data.js?v=43"></script>
-  <script src="js/game.js?v=53"></script>
+  <script src="js/game.js?v=54"></script>
     <div id="orientation-warning" class="orientation-warning">请横向使用手机（横屏）</div>
 <script>
   function checkOrientation(){

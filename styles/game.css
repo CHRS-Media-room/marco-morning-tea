@@ -117,24 +117,51 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
-.hud-icon-btn {
-  width: clamp(28px, 3vw, 34px);
-  height: clamp(28px, 3vw, 34px);
+/* 全域聲音開關：平面風格喇叭圖示，固定畫面右上角（蓋過開場／結局過場與所有彈窗） */
+.sound-toggle {
+  position: absolute;
+  top: 2%;
+  right: 2%;
+  z-index: 200;
+  width: clamp(32px, 3.4vw, 40px);
+  height: clamp(32px, 3.4vw, 40px);
+  padding: 0;
   border-radius: 50%;
-  background: rgba(252, 246, 234, 0.88);
+  background: rgba(252, 246, 234, 0.9);
   border: 1.5px solid rgba(138, 108, 76, 0.65);
-  font-size: clamp(12px, 1.3vw, 15px);
-  font-weight: 800;
-  color: var(--ink);
+  color: #5a4432;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px rgba(74, 55, 40, 0.1);
+  box-shadow: 0 2px 8px rgba(40, 28, 18, 0.22);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, background 0.2s ease, color 0.2s ease;
 }
 
-.hud-icon-btn:active {
-  transform: scale(0.94);
+.sound-toggle:active {
+  transform: scale(0.92);
+}
+
+.sound-toggle:focus-visible {
+  outline: 2px solid #8c6a47;
+  outline-offset: 2px;
+}
+
+.sound-ico {
+  width: 68%;
+  height: 68%;
+  display: none;
+}
+
+.sound-toggle[data-sound="on"] .sound-ico-on,
+.sound-toggle[data-sound="off"] .sound-ico-off {
+  display: block;
+}
+
+/* 關閉時保持同一墨色（平面風格），只靠圖示上的斜線區分，避免淡到看不見 */
+.sound-toggle[data-sound="off"] {
+  background: rgba(240, 232, 218, 0.92);
 }
 
 /* =========================================================
