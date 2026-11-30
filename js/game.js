@@ -8,15 +8,15 @@
 
   // Marco 真人配音：key 係台詞原文，開始顯示該句就完整播放；玩家再點擊就淡出
   const MARCO_VOICE_LINES = {
-    '餐具同醬汁係邊度𢲡？': 'assets/audio/voice/marco_01_tableware.m4a?v=1',
-    '哎！呢張就係落單紙！記低食咩、計數，伙計同熟客就靠呢張維持呢度嘅節奏！好易睇！': 'assets/audio/voice/marco_02_order_paper.m4a?v=1',
-    '哇，咁早已經好多公公婆婆係度食野': 'assets/audio/voice/marco_03_elder_eating.m4a?v=1',
-    '冇Menu或者Qrcode睇有咩食嘅咩？': 'assets/audio/voice/marco_04_menu_qr.m4a?v=1',
-    '構成呢個以長者為中心嘅服務系統！呢啲保留落嚟嘅習慣，正正就係配合長者日常需要！': 'assets/audio/voice/marco_05_elder_system.m4a?v=1',
-    '哦！原來淨係手工食物都唔夠，呢啲空間同大家嘅習慣，都係成個長者為中心系統入面好重要嘅一環！': 'assets/audio/voice/marco_06_handmade_space.m4a?v=1',
-    '哇！原來吸管係呢度㗎！又係自己搵、自己拎！': 'assets/audio/voice/marco_07_straw.m4a?v=1',
-    '所以就係咁！由食物、自助拎餐具吸管、大隻字落單紙，再到現金同八達通呢啲簡單付款方式，一環扣一環，': 'assets/audio/voice/marco_10_full_chain.m4a?v=1',
-    '你睇！呢度有好多款粥、生滾粥、腸粉、蒸糕同糖水！': 'assets/audio/voice/marco_09_food_variety.m4a?v=1'
+    '餐具同醬汁係邊度𢲡？': 'assets/audio/voice/marco_01_tableware.m4a?v=2',
+    '哎！呢張就係落單紙！記低食咩、計數，伙計同熟客就靠呢張維持呢度嘅節奏！好易睇！': 'assets/audio/voice/marco_02_order_paper.m4a?v=2',
+    '哇，咁早已經好多公公婆婆係度食野': 'assets/audio/voice/marco_03_elder_eating.m4a?v=2',
+    '冇Menu或者Qrcode睇有咩食嘅咩？': 'assets/audio/voice/marco_04_menu_qr.m4a?v=2',
+    '構成呢個以長者為中心嘅服務系統！呢啲保留落嚟嘅習慣，正正就係配合長者日常需要！': 'assets/audio/voice/marco_05_elder_system.m4a?v=2',
+    '哦！原來淨係手工食物都唔夠，呢啲空間同大家嘅習慣，都係成個長者為中心系統入面好重要嘅一環！': 'assets/audio/voice/marco_06_handmade_space.m4a?v=2',
+    '哇！原來吸管係呢度㗎！又係自己搵、自己拎！': 'assets/audio/voice/marco_07_straw.m4a?v=2',
+    '所以就係咁！由食物、自助拎餐具吸管、大隻字落單紙，再到現金同八達通呢啲簡單付款方式，一環扣一環，': 'assets/audio/voice/marco_10_full_chain.m4a?v=2',
+    '你睇！呢度有好多款粥、生滾粥、腸粉、蒸糕同糖水！': 'assets/audio/voice/marco_09_food_variety.m4a?v=2'
   };
   function playMarcoVoice(text) {
     const src = MARCO_VOICE_LINES[text];
@@ -170,10 +170,43 @@
     exposeTestAPI();
     requestAnimationFrame(gameLoop);
 
-    // 正式遊戲頁（非測試台）：打開即直接播放開場動畫，接實機吧台對話後無縫進入第一朝
+    // 正式遊戲頁（非測試台）：先預載語音並等玩家手勢解鎖音訊，再播開場動畫
     if (!document.querySelector('.test-sidebar')) {
-      playIntroCutscene(() => playStageIntroDialogue(() => startDay(0)));
+      if (new URLSearchParams(window.location.search).has('skipPreload')) {
+        playIntroCutscene(() => playStageIntroDialogue(() => startDay(0)));
+      } else {
+        startWithPreload();
+      }
     }
+  }
+
+  // 開場預載彈窗：所有 Marco 配音先緩衝，完成後由「開始遊戲」點擊解鎖音訊並進場
+  function startWithPreload() {
+    const overlay = document.getElementById('preload-overlay');
+    const bar = document.getElementById('preload-bar');
+    const status = document.getElementById('preload-status');
+    const btn = document.getElementById('btn-preload-start');
+    const start = () => {
+      window.SOUND.unlock();
+      overlay?.classList.add('hidden');
+      playIntroCutscene(() => playStageIntroDialogue(() => startDay(0)));
+    };
+    if (!overlay || !btn || !window.SOUND.preloadVoiceLines) { start(); return; }
+
+    let ready = false;
+    btn.addEventListener('click', () => { if (ready) start(); });
+    const srcs = [...new Set(Object.values(MARCO_VOICE_LINES))];
+    window.SOUND.preloadVoiceLines(srcs, (done, total) => {
+      const pct = total ? Math.round(done / total * 100) : 100;
+      if (bar) bar.style.width = `${pct}%`;
+      if (status) status.textContent = total ? `正在準備語音 ${done}/${total}` : '語音準備完成';
+    }).then(() => {
+      ready = true;
+      if (bar) bar.style.width = '100%';
+      if (status) status.textContent = '語音準備完成，隨時可以開工';
+      btn.disabled = false;
+      btn.textContent = '開始遊戲 ▾';
+    });
   }
 
   function restartFullExperience() {

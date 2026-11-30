@@ -13,6 +13,8 @@ window.SOUND = (() => {
   let currentVoiceAudio = null;
   let voiceFadeTimer = null;
   let pendingVoiceAudio = null; // 瀏覽器自動播放政策擋住第一句時，等第一次點擊用同一個 audio 補播
+  let fadingAudio = null; // 正在淡出的 audio：同一句再播時要即時取消淡出
+  const audioCache = new Map(); // src -> HTMLAudioElement：預載入後重用，第一句唔使等下載
   const VOICE_FADE_MS = 420;
 
   function fadeOutVoiceLine() {
@@ -24,6 +26,7 @@ window.SOUND = (() => {
     const audio = currentVoiceAudio;
     if (!audio) return;
     currentVoiceAudio = null;
+    fadingAudio = audio;
     const startVol = (typeof audio.volume === 'number' && audio.volume > 0) ? audio.volume : 1;
     const startAt = (window.performance && performance.now) ? performance.now() : Date.now();
     const nowFn = () => ((window.performance && performance.now) ? performance.now() : Date.now());
@@ -33,22 +36,71 @@ window.SOUND = (() => {
       if (p >= 1) {
         clearInterval(voiceFadeTimer);
         voiceFadeTimer = null;
+        if (fadingAudio === audio) fadingAudio = null;
         try { audio.pause(); audio.currentTime = 0; } catch (_) { }
       }
     }, 30);
+  }
+
+  function getVoiceAudio(src) {
+    let audio = audioCache.get(src);
+    if (!audio) {
+      audio = new Audio(src);
+      audio.preload = 'auto';
+      audioCache.set(src, audio);
+    }
+    return audio;
+  }
+
+  // 開場前先把所有台詞語音載入：之後每次播放都直接用已緩衝嘅 audio，第一句即播、唔會空白
+  function preloadVoiceLines(srcs, onProgress) {
+    const list = [...new Set((srcs || []).filter(Boolean))];
+    if (!list.length) { if (onProgress) onProgress(0, 0); return Promise.resolve(); }
+    let done = 0;
+    const tick = () => {
+      done += 1;
+      if (onProgress) onProgress(done, list.length);
+    };
+    return Promise.all(list.map(src => new Promise((resolve) => {
+      const audio = getVoiceAudio(src);
+      if (audio.__voiceReady || audio.readyState >= 3) { tick(); resolve(); return; }
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        audio.__voiceReady = true;
+        tick();
+        resolve();
+      };
+      audio.addEventListener('canplaythrough', finish, { once: true });
+      audio.addEventListener('loadeddata', finish, { once: true });
+      audio.addEventListener('error', finish, { once: true });
+      audio.load();
+      setTimeout(finish, 8000); // 網絡慢／檔案出錯都要放玩家入去，唔好卡死
+    })));
   }
 
   function playVoiceLine(src) {
     // 上一句先淡出，新一句先播出黎；交叉淡化，聽落唔會「啪」一聲斷掉
     fadeOutVoiceLine();
     if (!enabled || !src) return;
-    const audio = new Audio(src);
+    const audio = getVoiceAudio(src);
+    // 同一句被再次播放時，先取消未完嘅淡出並還原音量
+    if (voiceFadeTimer && fadingAudio === audio) {
+      clearInterval(voiceFadeTimer);
+      voiceFadeTimer = null;
+      fadingAudio = null;
+    }
+    if (pendingVoiceAudio === audio) pendingVoiceAudio = null;
+    try { audio.currentTime = 0; } catch (_) { }
     audio.volume = 1;
-    audio.preload = 'auto';
     currentVoiceAudio = audio;
-    audio.addEventListener('ended', () => {
-      if (currentVoiceAudio === audio) currentVoiceAudio = null;
-    });
+    if (!audio.__voiceEndedBound) {
+      audio.__voiceEndedBound = true;
+      audio.addEventListener('ended', () => {
+        if (currentVoiceAudio === audio) currentVoiceAudio = null;
+      });
+    }
     const p = audio.play();
     if (p && typeof p.catch === 'function') {
       p.catch(() => {
@@ -178,6 +230,7 @@ window.SOUND = (() => {
       return enabled;
     },
     isEnabled() { return enabled; },
+    preloadVoiceLines,
     playVoiceLine,
     fadeOutVoiceLine,
     unlock() {
