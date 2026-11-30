@@ -5,7 +5,7 @@ window.LEVEL_DATA = {
   days: [
     {
       dayNumber: 1,
-      badge: '☀ 早市',
+      badge: '☀ 朝早',
       title: '清晨開檔 · 老港早茶',
       maxConcurrent: 1,
       fixedExpenses: [

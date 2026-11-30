@@ -37,8 +37,6 @@
   // DOM Elements
   const elStage = document.getElementById('stage');
   const elHudDay = document.getElementById('hud-day');
-  const elHudDots = document.getElementById('hud-dots');
-  const elHudCash = document.getElementById('hud-cash');
   const elDayBanner = document.getElementById('day-banner');
   const elCustomerZone = document.getElementById('customer-zone');
   const elCounterZone = document.getElementById('counter-zone');
@@ -1232,7 +1230,7 @@
       uid,
       charScale,
       remainingOrder: normalizedOrder,
-      phase: 'waiting', // waiting -> postStory -> paying -> leaving
+      phase: 'waiting', // waiting -> leaving（送齊即走；postStory / paying 已停用，只剩 GAME_TEST_API.triggerCoins 會用到）
       orderRevealed: !cfg.isUsualOrder,
       storyStage: null, // 'pre' | 'arrival' | 'post' | null
       storyIndex: 0,
@@ -1646,15 +1644,9 @@
   // =========================================================
   function renderHUD() {
     const dayCfg = LEVELS[state.dayIndex];
+    // 左上角只保留時段標籤（☀ 朝早）；進度點與現金 pill 已從 UI 移除。
+    // 營業額同已服務人數仍然照樣統計（結帳 summary 會用到），只係唔再顯示喺 HUD。
     if (elHudDay) elHudDay.textContent = dayCfg.badge;
-    if (elHudCash) elHudCash.textContent = `🪙 ${state.dayEarnings}`;
-    if (elHudDots) {
-      let html = '';
-      for (let i = 0; i < state.totalCustomersInDay; i++) {
-        html += `<span class="hud-dot ${i < state.totalServed ? 'done' : ''}"></span>`;
-      }
-      elHudDots.innerHTML = html;
-    }
   }
 
   function renderTray() {
@@ -2255,30 +2247,46 @@
 
     clearSelection();
     window.SOUND.drop();
-    showFoodCardByItem(payload.itemId, false);
+    const cardShown = showFoodCardByItem(payload.itemId, false);
 
     const allDone = actor.remainingOrder.every(o => o.served);
     if (allDone) {
       if (actor.memoryQuote && !state.memoryQuotes.includes(actor.memoryQuote)) {
         state.memoryQuotes.push(actor.memoryQuote);
       }
-      if (actor.receivedColdCongee && actor.coldLine) {
-        actor.postServeLines = [actor.coldLine, ...(actor.postServeLines || [])];
-      }
-      if (actor.postServeLines && actor.postServeLines.length > 0 && actor.storyStage !== 'post') {
-        actor.phase = 'postStory';
-        actor.storyStage = 'post';
-        actor.storyIndex = 0;
-        updateActorDOM(actor);
-        requestSpeak(actor);
-        return;
-      } else {
-        actor.phase = 'paying';
-        window.SOUND.steamerDone();
-      }
+      // 送齊即走：唔再入 postStory 對話、亦唔使點金幣收錢，直接結算離場
+      finishServedActor(actor, cardShown);
+      return;
     }
 
     updateActorDOM(actor);
+  }
+
+  // 送齊食物 → 直接走人（結算照計入帳，只係冇收錢同對話環節）
+  function finishServedActor(actor, waitForCard = false) {
+    if (!actor || actor.phase === 'leaving') return;
+
+    const settle = () => {
+      if (actor.phase === 'leaving') return;
+      actor.storyStage = null;
+      window.SOUND.steamerDone();
+      state.dayEarnings += actor.billTotal || 0;
+      state.totalServed += 1;
+      renderHUD();
+      dismissActor(actor);
+    };
+
+    if (!waitForCard) { settle(); return; }
+
+    // 食物卡片蓋住畫面時，等玩家關掉卡片先走，免得一抬頭客人已經唔見咗
+    let waited = 0;
+    const timer = setInterval(() => {
+      waited += 120;
+      if (!state.cardPaused || waited > 20000) {
+        clearInterval(timer);
+        settle();
+      }
+    }, 120);
   }
 
   function triggerWrongHint(actor) {
@@ -2411,12 +2419,7 @@
     const isFirstEver = tutCust.id === 's1_c1';
     if (!isFirstEver && idleSec < 1.8) return null;
 
-    if (tutCust.phase === 'postStory' && tutCust.storyStage === 'post') {
-      return { from: `#actor-${tutCust.uid} .story-bubble`, to: null };
-    }
-    if (tutCust.phase === 'paying') {
-      return { from: `[data-coin-uid="${tutCust.uid}"]`, to: null };
-    }
+    // 送齊食物即離場（唔再有 postStory 對話／paying 收錢階段），所以只需處理 waiting
     if (tutCust.phase !== 'waiting') return null;
 
     const needed = tutCust.remainingOrder.find(o => !o.served);
