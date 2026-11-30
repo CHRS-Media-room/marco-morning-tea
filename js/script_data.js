@@ -6,7 +6,7 @@ window.LEVEL_DATA = {
     {
       dayNumber: 1,
       badge: '☀ 朝早',
-      title: '清晨開檔 · 老港早茶',
+      title: '時間漸漸到中午時分，觀察到陸續有好多長者客入黎',
       maxConcurrent: 1,
       fixedExpenses: [
         { label: '今朝米糧、肉料與鮮豆漿食材', amount: 46 },

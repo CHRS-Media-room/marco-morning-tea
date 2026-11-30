@@ -860,25 +860,37 @@
       speaker: 'Marco',
       role: 'student',
       voiceChar: 'student',
-      text: '你睇！呢度有好多款粥、生滾粥、腸粉、蒸糕同糖水！呢啲食物軟綿綿，好適合長者。'
+      text: '你睇！呢度有好多款粥、生滾粥、腸粉、蒸糕同糖水！'
     },
     {
       speaker: 'Marco',
       role: 'student',
       voiceChar: 'student',
-      text: '我發現喺手工食物呢一層面，呢間鋪頭一直保留呢啲嘢，正正就係為支撐呢個長久以長者為中心嘅服務系統。'
+      text: '呢啲食物夠腍，又會切開細件，'
+    },
+    {
+      speaker: 'Marco',
+      role: 'student',
+      voiceChar: 'student',
+      text: '好適合咬口唔好嘅長者。'
     },
     {
       speaker: '阿伯',
       role: 'elder',
       voiceChar: 'uncle_chan',
-      text: '係呀！我成日嚟㗎！粥夠綿，腸粉又滑，唔使啃！'
+      text: '係呀！我日日都嚟㗎！'
     },
     {
       speaker: '阿伯',
       role: 'elder',
       voiceChar: 'uncle_chan',
-      text: '最緊要呢度熟，伙計都記得我口味，坐低就有得傾計，唔係淨係食飯咁簡單！'
+      text: '粥腍卜卜，腸粉滑捋捋，'
+    },
+    {
+      speaker: '阿伯',
+      role: 'elder',
+      voiceChar: 'uncle_chan',
+      text: '大概淨係呢啲舖頭先啱我哋班老野口味！'
     }
   ];
 
