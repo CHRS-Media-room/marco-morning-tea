@@ -201,14 +201,14 @@
       showStudent: true,
       lines: [
         {
-          speaker: '學生',
+          speaker: 'Marco',
           role: 'student',
           voiceChar: 'student',
           text: '宜家朝早6:30am已經開左門？'
         },
         {
-          speaker: '老人',
-          role: 'protagonist',
+          speaker: '阿伯',
+          role: 'elder',
           voiceChar: 'neighbor',
           text: '係啊，因為長者都習慣左朝早呢個時間黎飲早茶，咁多年都係咁，長久落黎香港呢類嘅早茶店就會因應長者嘅習慣營業。'
         }
@@ -228,14 +228,14 @@
       showStudent: true,
       lines: [
         {
-          speaker: '學生',
+          speaker: 'Marco',
           role: 'student',
           voiceChar: 'student',
           text: '哇，咁早已經好多公公婆婆係度食野'
         },
         {
-          speaker: '老人',
-          role: 'protagonist',
+          speaker: '阿伯',
+          role: 'elder',
           voiceChar: 'neighbor',
           text: '係啊，呢類早茶店已經成為長者佢哋嘅生活日常和鄰里活動空間，會時常約埋朋友好早過黎食早茶'
         }
@@ -247,34 +247,34 @@
       showStudent: true,
       lines: [
         {
-          speaker: '學生',
+          speaker: 'Marco',
           role: 'student',
           voiceChar: 'student',
           text: '冇Menu或者Qrcode睇有咩食嘅咩？'
         },
         {
-          speaker: '公公',
+          speaker: '阿伯',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
           text: '後生仔，我地咁多年係度邊使睇呢d架，如果真系吾記得左咪睇返牆上面有乜食就得咯。'
         },
         {
-          speaker: '公公',
+          speaker: '阿伯',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
           text: '你睇，大大隻字幾容易睇，宜家個d餐廳嘅菜單我地邊睇得明啊？'
         },
         {
-          speaker: '公公',
+          speaker: '阿伯',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
           text: '個環境又吾習慣，有乜食又睇吾明，食落都吾舒服。'
         },
         {
-          speaker: '公公',
+          speaker: '阿伯',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
@@ -293,28 +293,28 @@
       showElderOnStart: true,
       lines: [
         {
-          speaker: '學生',
+          speaker: 'Marco',
           role: 'student',
           showElder: true,
           voiceChar: 'student',
           text: '餐具同醬汁係邊度𢲡？'
         },
         {
-          speaker: '長者',
+          speaker: '阿伯',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
           text: '哈哈！呢啲全部都係自己去㗎！呢度唔會逐樣幫你擺到埋你面前㗎～'
         },
         {
-          speaker: '長者',
+          speaker: '阿伯',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
           text: '就係呢啲碎碎嘅習慣，先留住咁我地呢d習慣左嘅老人咋！'
         },
         {
-          speaker: '學生',
+          speaker: 'Marco',
           role: 'student',
           showElder: true,
           voiceChar: 'student',
@@ -330,28 +330,28 @@
       showElderOnStart: true,
       lines: [
         {
-          speaker: '學生',
+          speaker: 'Marco',
           role: 'student',
           showElder: true,
           voiceChar: 'student',
           text: '哇！原來吸管係呢度㗎！又係自己搵、自己拎！'
         },
         {
-          speaker: '長者',
+          speaker: '阿伯',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
           text: '係呀！呢啲細細個位都無人特登同你講，但大家嚟耐咗就知。'
         },
         {
-          speaker: '長者',
+          speaker: '阿伯',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
           text: '呢啲隱藏嘅習慣你地後生吾知，但係你黎多幾次就知道，'
         },
         {
-          speaker: '長者',
+          speaker: '阿伯',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
@@ -367,8 +367,8 @@
       showElderOnStart: false,
       lines: [
         {
-          speaker: '我',
-          role: 'protagonist',
+          speaker: '阿伯',
+          role: 'elder',
           voiceChar: 'neighbor',
           text: '吃完了 好滿足。'
         }
@@ -383,21 +383,21 @@
       showElderOnStart: true,
       lines: [
         {
-          speaker: '學生',
+          speaker: 'Marco',
           role: 'student',
           showElder: true,
           voiceChar: 'student',
           text: '哎！呢張就係落單紙！記低食咩、計數，伙計同熟客就靠呢張維持呢度嘅節奏！好易睇！'
         },
         {
-          speaker: '長者',
+          speaker: '阿伯',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
           text: '係呀！呢張單睇落好簡單，但大家一睇就知，熟客仲有習慣寫低，'
         },
         {
-          speaker: '長者',
+          speaker: '阿伯',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
@@ -413,14 +413,14 @@
       showElderOnStart: true,
       lines: [
         {
-          speaker: '長者',
+          speaker: '阿伯',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
           text: '呢度都係用現金同八達通多，而家啲 Alipay 電子支付乜鬼，我哋邊識呀！好複雜！'
         },
         {
-          speaker: '長者',
+          speaker: '阿伯',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
@@ -438,14 +438,14 @@
       showElderOnStart: true,
       lines: [
         {
-          speaker: '學生',
+          speaker: 'Marco',
           role: 'student',
           showElder: true,
           voiceChar: 'student',
           text: '所以就係咁！由食物、自助拎餐具吸管、大隻字落單紙，再到現金同八達通呢啲簡單付款方式，一環扣一環，'
         },
         {
-          speaker: '學生',
+          speaker: 'Marco',
           role: 'student',
           showElder: true,
           voiceChar: 'student',
@@ -849,25 +849,25 @@
   // =========================================================
   const STAGE_INTRO_LINES = [
     {
-      speaker: '學生',
+      speaker: 'Marco',
       role: 'student',
       voiceChar: 'student',
       text: '你睇！呢度有好多款粥、生滾粥、腸粉、蒸糕同糖水！呢啲食物軟綿綿，好適合長者。'
     },
     {
-      speaker: '學生',
+      speaker: 'Marco',
       role: 'student',
       voiceChar: 'student',
       text: '我發現喺手工食物呢一層面，呢間鋪頭一直保留呢啲嘢，正正就係為支撐呢個長久以長者為中心嘅服務系統。'
     },
     {
-      speaker: '長者',
+      speaker: '阿伯',
       role: 'elder',
       voiceChar: 'uncle_chan',
       text: '係呀！我成日嚟㗎！粥夠綿，腸粉又滑，唔使啃！'
     },
     {
-      speaker: '長者',
+      speaker: '阿伯',
       role: 'elder',
       voiceChar: 'uncle_chan',
       text: '最緊要呢度熟，伙計都記得我口味，坐低就有得傾計，唔係淨係食飯咁簡單！'
