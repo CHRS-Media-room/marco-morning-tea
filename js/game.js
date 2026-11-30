@@ -207,7 +207,7 @@
           text: '宜家朝早6:30am已經開左門？'
         },
         {
-          speaker: '我',
+          speaker: '老人',
           role: 'protagonist',
           voiceChar: 'neighbor',
           text: '係啊，因為長者都習慣左朝早呢個時間黎飲早茶，咁多年都係咁，長久落黎香港呢類嘅早茶店就會因應長者嘅習慣營業。'
@@ -234,7 +234,7 @@
           text: '哇，咁早已經好多公公婆婆係度食野'
         },
         {
-          speaker: '我',
+          speaker: '老人',
           role: 'protagonist',
           voiceChar: 'neighbor',
           text: '係啊，呢類早茶店已經成為長者佢哋嘅生活日常和鄰里活動空間，會時常約埋朋友好早過黎食早茶'
@@ -779,6 +779,18 @@
 
     // 初始進入第 0 幕
     applySceneVisuals(0);
+    // 開場限定：學生淡入入場（重開時亦會重播；後續幕不受影響）
+    // 注意：動畫結束一定要摘掉 is-entering，否則它的 fill 狀態會蓋過
+    // .is-hidden-scene 的 opacity:0，令之後唔需要學生嘅鏡頭都見到佢。
+    if (scenes === INTRO_SCENES && elCharWrap) {
+      const clearEnter = () => elCharWrap.classList.remove('is-entering');
+      elCharWrap.classList.remove('is-entering');
+      void elCharWrap.offsetWidth; // 強制 reflow，確保動畫每次都能重新觸發
+      elCharWrap.classList.add('is-entering');
+      elCharWrap.addEventListener('animationend', clearEnter, { once: true });
+      // 保險：動畫被節流／無動畫環境時，靠計時器收尾（1.2s + 0.3s 延遲 + 餘量）
+      setTimeout(clearEnter, 1800);
+    }
     if (elBlack) {
       elBlack.classList.remove('is-white');
       elBlack.classList.remove('is-black');
