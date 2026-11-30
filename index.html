@@ -116,9 +116,9 @@
           </div>
         </div>
         <div class="intro-epilogue-card hidden" id="intro-epilogue-card">
-          <div class="epilogue-title">一碗早茶 · 研究自述</div>
+          <div class="epilogue-title">一碗早茶 · Morning Congee shop</div>
           <div class="epilogue-body" id="intro-epilogue-body"></div>
-          <div class="epilogue-hint">點擊任意位置重新開始 ▾</div>
+          <div class="epilogue-hint">continue ▾</div>
         </div>
         <div class="intro-black-fade" id="intro-black-fade"></div>
       </div>
@@ -201,9 +201,9 @@
 
   <script src="js/config.js?v=39"></script>
   <script src="js/sprites.js?v=49"></script>
-  <script src="js/audio.js?v=34"></script>
+  <script src="js/audio.js?v=35"></script>
   <script src="js/script_data.js?v=47"></script>
-  <script src="js/game.js?v=61"></script>
+  <script src="js/game.js?v=62"></script>
     <div id="orientation-warning" class="orientation-warning">请横向使用手机（横屏）</div>
 <script>
   function checkOrientation(){
@@ -225,6 +225,7 @@
   function startBGM(){
     const bgm=document.getElementById('bgm');
     if(bgm){
+      if(window.SOUND && window.SOUND.applyBgmVolume) window.SOUND.applyBgmVolume();
       bgm.dataset.autoStarted='1';
       if(!window.SOUND || window.SOUND.isEnabled()) bgm.play().catch(()=>{});
     }

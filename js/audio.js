@@ -11,44 +11,63 @@ window.SOUND = (() => {
 
   // Marco 真人配音：開始顯示台詞時完整播放；玩家再次點擊時平滑淡出，唔好硬切
   let currentVoiceAudio = null;
-  let voiceFadeTimer = null;
   let pendingVoiceAudio = null; // 瀏覽器自動播放政策擋住第一句時，等第一次點擊用同一個 audio 補播
-  let fadingAudio = null; // 正在淡出的 audio：同一句再播時要即時取消淡出
   const audioCache = new Map(); // src -> HTMLAudioElement：預載入後重用，第一句唔使等下載
+  const activeFades = new Map(); // audio -> timer：每句各自一條淡出 timer，快速連點都唔會漏停
   const VOICE_FADE_MS = 420;
+  const BGM_VOLUME = 0.42; // BGM 調細聲：唔好蓋過 Marco 嘅真人配音
   let bgmAudio = null; // <audio id="bgm">：声音开关必须一并控制，否则静音后 BGM 照播
+
+  function applyBgmVolume() {
+    if (!bgmAudio) bgmAudio = document.getElementById('bgm');
+    if (bgmAudio) { try { bgmAudio.volume = BGM_VOLUME; } catch (_) { } }
+    return bgmAudio;
+  }
 
   function stopVoiceAudio(audio) {
     if (!audio) return;
+    const fade = activeFades.get(audio);
+    if (fade) { clearInterval(fade.timer); activeFades.delete(audio); }
     try { audio.pause(); audio.currentTime = 0; } catch (_) { }
     try { audio.volume = 1; } catch (_) { }
+    if (currentVoiceAudio === audio) currentVoiceAudio = null;
+    if (pendingVoiceAudio === audio) pendingVoiceAudio = null;
+  }
+
+  // 每句配音各自一條淡出 timer：快速連點跳過時，唔會因共用 timer 被覆蓋而漏停
+  function fadeOutVoiceAudio(audio) {
+    if (!audio || activeFades.has(audio)) return; // 已經喺度淡出／未開始：交返畀原有流程
+    if (audio.paused) return;
+    const startVol = (typeof audio.volume === 'number' && audio.volume > 0) ? audio.volume : 1;
+    const nowFn = () => ((window.performance && performance.now) ? performance.now() : Date.now());
+    const startAt = nowFn();
+    const entry = { timer: null };
+    entry.timer = setInterval(() => {
+      const p = Math.min(1, (nowFn() - startAt) / VOICE_FADE_MS);
+      try { audio.volume = Math.max(0, startVol * (1 - p)); } catch (_) { }
+      if (p >= 1) {
+        clearInterval(entry.timer);
+        activeFades.delete(audio);
+        stopVoiceAudio(audio); // 淡出完成：暫停並重置，保證完全冇聲
+      }
+    }, 30);
+    activeFades.set(audio, entry);
   }
 
   function fadeOutVoiceLine() {
     pendingVoiceAudio = null;
     const audio = currentVoiceAudio;
-    if (!audio) return; // 已經喺度淡出嘅句唔好再踩，交返畀原本條 timer 完成
-    // 若上一句仍未淡完：先完全停佢，避免兩條 timer 互相干擾、音量卡喺中間
-    if (voiceFadeTimer) {
-      clearInterval(voiceFadeTimer);
-      voiceFadeTimer = null;
-      if (fadingAudio && fadingAudio !== audio) stopVoiceAudio(fadingAudio);
-    }
     currentVoiceAudio = null;
-    fadingAudio = audio;
-    const startVol = (typeof audio.volume === 'number' && audio.volume > 0) ? audio.volume : 1;
-    const nowFn = () => ((window.performance && performance.now) ? performance.now() : Date.now());
-    const startAt = nowFn();
-    voiceFadeTimer = setInterval(() => {
-      const p = Math.min(1, (nowFn() - startAt) / VOICE_FADE_MS);
-      try { audio.volume = Math.max(0, startVol * (1 - p)); } catch (_) { }
-      if (p >= 1) {
-        clearInterval(voiceFadeTimer);
-        voiceFadeTimer = null;
-        if (fadingAudio === audio) fadingAudio = null;
-        stopVoiceAudio(audio);
-      }
-    }, 30);
+    fadeOutVoiceAudio(audio);
+  }
+
+  // 場景切換／結尾／重開／靜音：即時停晒所有配音，唔留任何殘留
+  function stopAllVoices() {
+    pendingVoiceAudio = null;
+    currentVoiceAudio = null;
+    activeFades.forEach((entry) => clearInterval(entry.timer));
+    activeFades.clear();
+    audioCache.forEach((audio) => stopVoiceAudio(audio));
   }
 
   function getVoiceAudio(src) {
@@ -92,15 +111,15 @@ window.SOUND = (() => {
   function playVoiceLine(src) {
     if (!enabled || !src) { fadeOutVoiceLine(); return; }
     const audio = getVoiceAudio(src);
-    // 同一句被再次播放：取消未完嘅淡出，由頭重播；唔係就讓上一句自然淡完，交叉播放
-    if (voiceFadeTimer && fadingAudio === audio) {
-      clearInterval(voiceFadeTimer);
-      voiceFadeTimer = null;
-      fadingAudio = null;
-    }
-    // 已在淡出嘅舊句交返畀原本 timer 完成（交叉淡化），唔好喺呢度砍斷
-    // 目前在播嘅係另一句：照樣淡出
-    if (currentVoiceAudio && currentVoiceAudio !== audio) fadeOutVoiceLine();
+    // 同一句被再次播放：取消佢未完嘅淡出，由頭重播
+    const ownFade = activeFades.get(audio);
+    if (ownFade) { clearInterval(ownFade.timer); activeFades.delete(audio); }
+    // 目前在播嘅係另一句：照樣淡出（各自 timer，唔會互相踩）
+    if (currentVoiceAudio && currentVoiceAudio !== audio) fadeOutVoiceAudio(currentVoiceAudio);
+    // 其他所有仍在淡出／播放嘅舊句：全部淡出，快速連點都唔會留低殘聲
+    audioCache.forEach((a) => {
+      if (a !== audio && !a.paused) fadeOutVoiceAudio(a);
+    });
     if (pendingVoiceAudio === audio) pendingVoiceAudio = null;
     try { audio.currentTime = 0; } catch (_) { }
     audio.volume = 1;
@@ -233,7 +252,7 @@ window.SOUND = (() => {
   return {
     toggle() {
       enabled = !enabled;
-      if (!bgmAudio) bgmAudio = document.getElementById('bgm');
+      if (!bgmAudio) bgmAudio = applyBgmVolume();
       if (!enabled) {
         fadeOutVoiceLine();
         // BGM 係獨立 <audio>，唔歸 Web Audio ambientGain 管：一定要自己 pause，否則靜音後照播
@@ -254,9 +273,11 @@ window.SOUND = (() => {
       return enabled;
     },
     isEnabled() { return enabled; },
+    applyBgmVolume,
     preloadVoiceLines,
     playVoiceLine,
     fadeOutVoiceLine,
+    stopAllVoices,
     unlock() {
       ensureCtx();
       // 第一句被自動播放政策擋住時，玩家第一次點擊即刻用同一個 audio 補播

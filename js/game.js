@@ -211,6 +211,7 @@
   }
 
   function restartFullExperience() {
+    window.SOUND.stopAllVoices();
     state.running = false;
     state.sandboxMode = false;
     state.dayEarnings = 0;
@@ -674,7 +675,7 @@
       introState.closing = true;
       introState.transitioning = true;
       clearIntroTimers();
-      window.SOUND.fadeOutVoiceLine();
+      window.SOUND.stopAllVoices();
 
       const cb = introState.onFinish;
       if (elBlack) {
@@ -806,7 +807,7 @@
       if (!introState || introState.closing || introState.transitioning) return;
       introState.transitioning = true;
       clearIntroTimers();
-
+      window.SOUND.stopAllVoices();
       if (scenes[nextIdx].instantCut) {
         introState.sceneIdx = nextIdx;
         introState.lineIdx = 0;
@@ -1010,7 +1011,7 @@
       stageIntroState.closing = true;
       if (stageIntroState.timer) { clearInterval(stageIntroState.timer); stageIntroState.timer = null; }
       if (stageIntroState.startTimeout) { clearTimeout(stageIntroState.startTimeout); stageIntroState.startTimeout = null; }
-      window.SOUND.fadeOutVoiceLine();
+      window.SOUND.stopAllVoices();
 
       elOverlay.classList.remove('is-visible');
       const cb = stageIntroState.onFinish;
