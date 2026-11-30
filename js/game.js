@@ -6,6 +6,25 @@
   const PACING = CFG.PACING;
   const LEVELS = window.LEVEL_DATA.days;
 
+  // Marco 真人配音：key 係台詞原文，開始顯示該句就完整播放；玩家再點擊就淡出
+  const MARCO_VOICE_LINES = {
+    '餐具同醬汁係邊度𢲡？': 'assets/audio/voice/marco_01_tableware.m4a?v=1',
+    '哎！呢張就係落單紙！記低食咩、計數，伙計同熟客就靠呢張維持呢度嘅節奏！好易睇！': 'assets/audio/voice/marco_02_order_paper.m4a?v=1',
+    '哇，咁早已經好多公公婆婆係度食野': 'assets/audio/voice/marco_03_elder_eating.m4a?v=1',
+    '冇Menu或者Qrcode睇有咩食嘅咩？': 'assets/audio/voice/marco_04_menu_qr.m4a?v=1',
+    '構成呢個以長者為中心嘅服務系統！呢啲保留落嚟嘅習慣，正正就係配合長者日常需要！': 'assets/audio/voice/marco_05_elder_system.m4a?v=1',
+    '哦！原來淨係手工食物都唔夠，呢啲空間同大家嘅習慣，都係成個長者為中心系統入面好重要嘅一環！': 'assets/audio/voice/marco_06_handmade_space.m4a?v=1',
+    '哇！原來吸管係呢度㗎！又係自己搵、自己拎！': 'assets/audio/voice/marco_07_straw.m4a?v=1',
+    '所以就係咁！由食物、自助拎餐具吸管、大隻字落單紙，再到現金同八達通呢啲簡單付款方式，一環扣一環，': 'assets/audio/voice/marco_10_full_chain.m4a?v=1',
+    '你睇！呢度有好多款粥、生滾粥、腸粉、蒸糕同糖水！': 'assets/audio/voice/marco_09_food_variety.m4a?v=1'
+  };
+  function playMarcoVoice(text) {
+    const src = MARCO_VOICE_LINES[text];
+    if (!src) return false;
+    window.SOUND.playVoiceLine(src);
+    return true;
+  }
+
   let nextUid = 1;
 
   const state = {
@@ -621,6 +640,7 @@
       introState.closing = true;
       introState.transitioning = true;
       clearIntroTimers();
+      window.SOUND.fadeOutVoiceLine();
 
       const cb = introState.onFinish;
       if (elBlack) {
@@ -664,6 +684,8 @@
       introState.lineIdx = lineIdx;
       introState.started = true;
       introState.fullText = step.text;
+      // 有真人配音就播配音（完整播完），並關掉呢句嘅機械 blip，避免兩個聲疊埋一齊
+      const hasVoice = playMarcoVoice(step.text);
 
       if (elTag) {
         elTag.textContent = step.speaker;
@@ -703,7 +725,7 @@
         count += 1;
         const ch = chars[count - 1] || '';
         if (elTyped) elTyped.textContent = chars.slice(0, count).join('');
-        if (ch && !/[，。！？…、\s:a-zA-Z0-9]/.test(ch)) {
+        if (!hasVoice && ch && !/[，。！？…、\s:a-zA-Z0-9]/.test(ch)) {
           window.SOUND.voiceBlip(step.voiceChar);
         }
         if (count >= chars.length) {
@@ -810,6 +832,8 @@
       e.stopPropagation();
       if (!introState || introState.closing || introState.transitioning) return;
       window.SOUND.unlock();
+      // 玩家再點擊：正在播嘅配音即時開始淡出（下一句如有配音會重新播放）
+      window.SOUND.fadeOutVoiceLine();
 
       const sc = scenes[introState.sceneIdx];
       // 純畫面鏡頭（例如第 2 幕招牌、結尾自述畫面）：點擊直接漸黑切入下一幕／結束
@@ -952,6 +976,7 @@
       stageIntroState.closing = true;
       if (stageIntroState.timer) { clearInterval(stageIntroState.timer); stageIntroState.timer = null; }
       if (stageIntroState.startTimeout) { clearTimeout(stageIntroState.startTimeout); stageIntroState.startTimeout = null; }
+      window.SOUND.fadeOutVoiceLine();
 
       elOverlay.classList.remove('is-visible');
       const cb = stageIntroState.onFinish;
@@ -974,6 +999,7 @@
       stageIntroState.lineIdx = idx;
       stageIntroState.started = true;
       stageIntroState.fullText = step.text;
+      const hasVoice = playMarcoVoice(step.text);
 
       if (elTag) {
         elTag.textContent = step.speaker;
@@ -1007,7 +1033,7 @@
         count += 1;
         const ch = chars[count - 1] || '';
         if (elTyped) elTyped.textContent = chars.slice(0, count).join('');
-        if (ch && !/[，。！？…、\s:a-zA-Z0-9]/.test(ch)) {
+        if (!hasVoice && ch && !/[，。！？…、\s:a-zA-Z0-9]/.test(ch)) {
           window.SOUND.voiceBlip(step.voiceChar);
         }
         if (count >= chars.length) {
@@ -1024,6 +1050,8 @@
       e.stopPropagation();
       if (!stageIntroState || stageIntroState.closing) return;
       window.SOUND.unlock();
+      // 玩家再點擊：當前配音開始淡出，下一句如有配音會重新播放
+      window.SOUND.fadeOutVoiceLine();
 
       if (!stageIntroState.started) {
         if (stageIntroState.startTimeout) {

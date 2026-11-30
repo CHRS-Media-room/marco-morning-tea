@@ -9,6 +9,57 @@ window.SOUND = (() => {
   let voicePitchMult = 1.0;
   let voiceVolMult = 1.0;
 
+  // Marco 真人配音：開始顯示台詞時完整播放；玩家再次點擊時平滑淡出，唔好硬切
+  let currentVoiceAudio = null;
+  let voiceFadeTimer = null;
+  let pendingVoiceSrc = null; // 瀏覽器自動播放政策擋住第一句時，等第一次點擊再補播
+  const VOICE_FADE_MS = 420;
+
+  function fadeOutVoiceLine() {
+    pendingVoiceSrc = null;
+    if (voiceFadeTimer) {
+      clearInterval(voiceFadeTimer);
+      voiceFadeTimer = null;
+    }
+    const audio = currentVoiceAudio;
+    if (!audio) return;
+    currentVoiceAudio = null;
+    const startVol = (typeof audio.volume === 'number' && audio.volume > 0) ? audio.volume : 1;
+    const startAt = (window.performance && performance.now) ? performance.now() : Date.now();
+    const nowFn = () => ((window.performance && performance.now) ? performance.now() : Date.now());
+    voiceFadeTimer = setInterval(() => {
+      const p = Math.min(1, (nowFn() - startAt) / VOICE_FADE_MS);
+      try { audio.volume = Math.max(0, startVol * (1 - p)); } catch (_) { }
+      if (p >= 1) {
+        clearInterval(voiceFadeTimer);
+        voiceFadeTimer = null;
+        try { audio.pause(); audio.currentTime = 0; } catch (_) { }
+      }
+    }, 30);
+  }
+
+  function playVoiceLine(src) {
+    // 上一句先淡出，新一句先播出黎；交叉淡化，聽落唔會「啪」一聲斷掉
+    fadeOutVoiceLine();
+    if (!enabled || !src) return;
+    const audio = new Audio(src);
+    audio.volume = 1;
+    audio.preload = 'auto';
+    currentVoiceAudio = audio;
+    audio.addEventListener('ended', () => {
+      if (currentVoiceAudio === audio) currentVoiceAudio = null;
+    });
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        if (currentVoiceAudio === audio) {
+          currentVoiceAudio = null;
+          pendingVoiceSrc = src;
+        }
+      });
+    }
+  }
+
   function ensureCtx() {
     if (!enabled) return null;
     if (!ctx) {
@@ -122,13 +173,24 @@ window.SOUND = (() => {
   return {
     toggle() {
       enabled = !enabled;
+      if (!enabled) fadeOutVoiceLine();
       if (ambientGain && ctx) {
         ambientGain.gain.setTargetAtTime(enabled ? 0.014 : 0, ctx.currentTime, 0.08);
       }
       return enabled;
     },
     isEnabled() { return enabled; },
-    unlock() { ensureCtx(); },
+    playVoiceLine,
+    fadeOutVoiceLine,
+    unlock() {
+      ensureCtx();
+      // 第一句被自動播放政策擋住時，玩家第一次點擊即刻補播
+      if (pendingVoiceSrc) {
+        const src = pendingVoiceSrc;
+        pendingVoiceSrc = null;
+        playVoiceLine(src);
+      }
+    },
     setVoiceParams(pitchMult, volMult) {
       if (typeof pitchMult === 'number') voicePitchMult = pitchMult;
       if (typeof volMult === 'number') voiceVolMult = volMult;
