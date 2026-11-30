@@ -12,11 +12,11 @@ window.SOUND = (() => {
   // Marco 真人配音：開始顯示台詞時完整播放；玩家再次點擊時平滑淡出，唔好硬切
   let currentVoiceAudio = null;
   let voiceFadeTimer = null;
-  let pendingVoiceSrc = null; // 瀏覽器自動播放政策擋住第一句時，等第一次點擊再補播
+  let pendingVoiceAudio = null; // 瀏覽器自動播放政策擋住第一句時，等第一次點擊用同一個 audio 補播
   const VOICE_FADE_MS = 420;
 
   function fadeOutVoiceLine() {
-    pendingVoiceSrc = null;
+    pendingVoiceAudio = null;
     if (voiceFadeTimer) {
       clearInterval(voiceFadeTimer);
       voiceFadeTimer = null;
@@ -52,10 +52,8 @@ window.SOUND = (() => {
     const p = audio.play();
     if (p && typeof p.catch === 'function') {
       p.catch(() => {
-        if (currentVoiceAudio === audio) {
-          currentVoiceAudio = null;
-          pendingVoiceSrc = src;
-        }
+        // 唔新建第二個 Audio：保留同一個，等用户第一次點擊時重試，否則會兩把聲疊埋
+        if (currentVoiceAudio === audio) pendingVoiceAudio = audio;
       });
     }
   }
@@ -184,11 +182,11 @@ window.SOUND = (() => {
     fadeOutVoiceLine,
     unlock() {
       ensureCtx();
-      // 第一句被自動播放政策擋住時，玩家第一次點擊即刻補播
-      if (pendingVoiceSrc) {
-        const src = pendingVoiceSrc;
-        pendingVoiceSrc = null;
-        playVoiceLine(src);
+      // 第一句被自動播放政策擋住時，玩家第一次點擊即刻用同一個 audio 補播
+      if (pendingVoiceAudio) {
+        const audio = pendingVoiceAudio;
+        pendingVoiceAudio = null;
+        audio.play().catch(() => { });
       }
     },
     setVoiceParams(pitchMult, volMult) {
