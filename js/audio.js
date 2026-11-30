@@ -23,6 +23,11 @@ window.SOUND = (() => {
     if (bgmAudio) { try { bgmAudio.volume = BGM_VOLUME; } catch (_) { } }
     return bgmAudio;
   }
+  // DOM 一就绪就把 BGM 音量压低，唔使等到玩家第一次點擊
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyBgmVolume);
+    else applyBgmVolume();
+  }
 
   function stopVoiceAudio(audio) {
     if (!audio) return;
