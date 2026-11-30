@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="一碗早茶" />
   <link rel="manifest" href="manifest.json" />
   <title>一碗早茶 · 老港粥店</title>
-  <link rel="stylesheet" href="styles/game.css?v=52" />
+  <link rel="stylesheet" href="styles/game.css?v=53" />
     <style>
       .orientation-warning {
         position: fixed;
@@ -188,11 +188,7 @@
       <div id="preload-overlay" class="preload-overlay hidden" role="dialog" aria-label="載入中">
         <div class="preload-card">
           <div class="preload-title">一碗早茶</div>
-          <div class="preload-subtitle">老港粥店 · 語音準備中</div>
-          <div class="preload-track"><div class="preload-fill" id="preload-bar"></div></div>
-          <div class="preload-status" id="preload-status">正在準備語音 0/9</div>
           <button type="button" id="btn-preload-start" class="preload-start" disabled>載入中…</button>
-          <div class="preload-tip">開啟聲音，聽住 Marco 同阿伯傾計</div>
         </div>
       </div>
 
@@ -203,8 +199,8 @@
   <script src="js/sprites.js?v=49"></script>
   <script src="js/audio.js?v=37"></script>
   <script src="js/script_data.js?v=47"></script>
-  <script src="js/game.js?v=63"></script>
-    <div id="orientation-warning" class="orientation-warning">请横向使用手机（横屏）</div>
+  <script src="js/game.js?v=64"></script>
+    <div id="orientation-warning" class="orientation-warning">請橫向使用手機（橫屏）</div>
 <script>
   function checkOrientation(){
     const warning=document.getElementById('orientation-warning');
@@ -214,6 +210,7 @@
       warning.style.display='none';
     }
   }
+  checkOrientation(); // 立即執行，避免 load 事件前（素材仍在下載）橫屏也短暫顯示提示
   window.addEventListener('load',checkOrientation);
   window.addEventListener('resize',checkOrientation);
   window.addEventListener('orientationchange',checkOrientation);

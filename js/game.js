@@ -185,8 +185,6 @@
   // 開場預載彈窗：所有 Marco 配音先緩衝，完成後由「開始遊戲」點擊解鎖音訊並進場
   function startWithPreload() {
     const overlay = document.getElementById('preload-overlay');
-    const bar = document.getElementById('preload-bar');
-    const status = document.getElementById('preload-status');
     const btn = document.getElementById('btn-preload-start');
     const start = () => {
       window.SOUND.unlock();
@@ -199,14 +197,8 @@
     overlay.classList.remove('hidden'); // HTML 默认 hidden，必须在預載開始時顯示
     btn.addEventListener('click', () => { if (ready) start(); });
     const srcs = [...new Set(Object.values(MARCO_VOICE_LINES))];
-    window.SOUND.preloadVoiceLines(srcs, (done, total) => {
-      const pct = total ? Math.round(done / total * 100) : 100;
-      if (bar) bar.style.width = `${pct}%`;
-      if (status) status.textContent = total ? `正在準備語音 ${done}/${total}` : '語音準備完成';
-    }).then(() => {
+    window.SOUND.preloadVoiceLines(srcs, () => {}).then(() => {
       ready = true;
-      if (bar) bar.style.width = '100%';
-      if (status) status.textContent = '語音準備完成，隨時可以開工';
       btn.disabled = false;
       btn.textContent = '開始遊戲 ▾';
     });
