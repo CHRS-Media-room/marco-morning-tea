@@ -52,7 +52,9 @@ window.SOUND = (() => {
     // 作廢 token：之前嗰句遗留嘅非同步重試／睇門狗唔好再復活呢個 audio
     audio.__voiceToken = 0;
     clearVoiceTimers(audio);
-    try { audio.pause(); audio.currentTime = 0; } catch (_) { }
+    // 只喺指標真係唔喺開頭時先 seek：對 ct=0 嘅音檔設 currentTime=0 會令 Chrome
+    // 重新缓冲（readyState 4→1），線上要幾百 ms 先出聲，就係「有時冇聲」嘅隱因。
+    try { audio.pause(); if (audio.currentTime > 0.02) audio.currentTime = 0; } catch (_) { }
     try { audio.volume = 1; } catch (_) { }
     if (currentVoiceAudio === audio) currentVoiceAudio = null;
     if (pendingVoiceAudio === audio) { pendingVoiceAudio = null; pendingVoiceSrc = null; }
@@ -167,7 +169,8 @@ window.SOUND = (() => {
     if (audio.error || audio.__voiceLoadFailed || audio.readyState < 2) {
       try { audio.load(); audio.__voiceLoadFailed = false; } catch (_) { }
     }
-    try { audio.currentTime = 0; } catch (_) { }
+    // 同樣只喺需要時先 seek，唔好對已缓衝好嘅音檔無謂咁重新載入
+    try { if (audio.currentTime > 0.02) audio.currentTime = 0; } catch (_) { }
     try { audio.volume = 1; } catch (_) { }
     let p;
     try { p = audio.play(); } catch (_) {
@@ -214,8 +217,7 @@ window.SOUND = (() => {
     const token = ++voiceSeq;
     audio.__voiceToken = token;
     lastVoiceSrc = src;
-    try { audio.currentTime = 0; } catch (_) { }
-    audio.volume = 1;
+    // seek / volume 统一由 attemptVoicePlay 处理，避免对已 ready 的音档重复 seek
     currentVoiceAudio = audio;
     if (!audio.__voiceEndedBound) {
       audio.__voiceEndedBound = true;
