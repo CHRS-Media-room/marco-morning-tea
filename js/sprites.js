@@ -36,7 +36,8 @@ window.SPRITE_LIB = (() => {
     preloadImage('assets/outro_pay_2.jpg?v=47');
     preloadImage('assets/outro_cover.jpg?v=48');
     preloadImage('assets/bg.png?v=11');
-    ['uncle_chan', 'auntie_lin', 'neighbor', 'commuter', 'student'].forEach(id => {
+    // 只預載實際會出場嘅客人（蓮姐 / 王叔 已於 2026-11-30 從劇本移除）
+    ['uncle_chan', 'student', 'commuter'].forEach(id => {
       preloadImage(`assets/chars/${id}.png?v=15`);
     });
     [

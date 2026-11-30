@@ -1,5 +1,5 @@
 /**
- * 《一碗早茶》單一大關完整體驗流程（5 位不重複角色 · 兩人多件點單覆蓋全檯面 8 款食物與做法）
+ * 《一碗早茶》單一大關完整體驗流程（3 位角色：陳伯 / 中學生阿朗 / 趕返工青年）
  */
 window.LEVEL_DATA = {
   days: [
@@ -13,7 +13,7 @@ window.LEVEL_DATA = {
         { label: '明火煤氣及水電雜費', amount: 18 },
         { label: '⚠ 業主下月加租預告（日均攤分）', amount: 25, isWarning: true }
       ],
-      closingQuestion: '成朝忙完只剩微薄結餘，但陳伯同蓮姐聽朝一樣會準時坐喺窗前——誰來撐住呢間老粥店？',
+      closingQuestion: '成朝忙完只剩微薄結餘，但陳伯聽朝一樣會準時坐喺窗前——誰來撐住呢間老粥店？',
       customers: [
         // 1. 陳伯：明火白粥 + 油炸鬼（依次彈出白粥與油炸鬼介紹卡）
         {
@@ -30,44 +30,17 @@ window.LEVEL_DATA = {
           coldLine: '哎呀，今日碗粥微涼咗少少呀…',
           memoryQuote: '「呢碗白粥夠晒綿，飲完先慢慢行去覆診。」—— 陳伯'
         },
-        // 2. 蓮姐：碎牛粥 + 蒸蘿蔔糕（鮮碎牛合成 + 三態竹蒸籠）
+        // 2. 中學生阿朗：熱豆漿（老式豆漿機 -> 豆漿介紹卡）；唔出聲，只落單
         {
           id: 's1_c2',
-          charId: 'auntie_lin',
-          name: '蓮姐',
-          tutorial: true,
-          order: ['beef_congee', 'radish_cake'],
-          arrivalLines: [
-            '一個人喺屋企食早飯太冷清，落嚟見到街坊就精神晒。'
-          ],
-          memoryQuote: '「落嚟見到街坊就精神晒。」—— 蓮姐'
-        },
-        // 3. 中學生阿朗：熱豆漿（老式豆漿機 -> 豆漿介紹卡）
-        {
-          id: 's1_c3',
           charId: 'student',
           name: '中學生阿朗',
           tutorial: true,
-          order: ['soymilk'],
-          arrivalLines: [
-            '老闆，要杯熱豆漿！趕住返學呀。'
-          ]
+          order: ['soymilk']
         },
-        // 4. 王叔：皮蛋瘦肉粥 + 醬油胡椒調味（皮蛋瘦肉合成 + 調味瓶 ✨）
+        // 3. 趕返工青年：即捲炸兩（腸粉皮 + 油炸鬼上砧板，連切 3 下 -> 炸兩雙圖介紹卡）
         {
-          id: 's1_c4',
-          charId: 'neighbor',
-          name: '王叔',
-          tutorial: true,
-          order: [{ itemId: 'century_congee', needCondiment: true }],
-          arrivalLines: [
-            '老闆，要碗皮蛋瘦肉粥，幫我落啲豉油同胡椒粉呀！'
-          ],
-          memoryQuote: '「伙計記得我口味，坐低就有得傾計。」—— 王叔'
-        },
-        // 5. 趕返工青年：即捲炸兩（腸粉皮 + 油炸鬼上砧板，連切 3 下 -> 炸兩雙圖介紹卡）
-        {
-          id: 's1_c5',
+          id: 's1_c3',
           charId: 'commuter',
           name: '趕返工青年',
           tutorial: true,
