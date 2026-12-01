@@ -8,7 +8,7 @@ window.GAME_CONFIG = {
     enterDurationMs: 850,      // 進店從左側門口走入淡入時間
     leaveDurationMs: 850,      // 出店向左移回門口漸隱時間
     slideDurationMs: 680,      // 1人↔2人↔3人 均勻讓位移動時間
-    typeSpeedMs: 120,          // 動森風逐字打字機速度（毫秒/字）
+    typeSpeedMs: 45,           // Typewriter speed (ms/char); English needs a faster pace than Chinese
     steamerCookSec: 6.5,       // 竹蒸籠蒸熱時間
     soymilkCookSec: 3.5,       // 老式豆漿機接熱豆漿時間
     congeeCoolSec: 50,         // 粥放涼時間
@@ -42,18 +42,18 @@ window.GAME_CONFIG = {
   },
 
   ITEMS: {
-    empty_bowl:      { id: 'empty_bowl',      name: '空黃碗',     price: 0,  isFinished: false },
-    plain_congee:    { id: 'plain_congee',    name: '明火白粥',   price: 10, isFinished: true,  canCool: true,  canSeason: true,  unlockDay: 1 },
-    youtiao:         { id: 'youtiao',         name: '油炸鬼',     price: 10, isFinished: true,  canCool: false, canSeason: false, unlockDay: 1 },
-    topping_beef:    { id: 'topping_beef',    name: '鮮碎牛',     price: 0,  isFinished: false, unlockDay: 2 },
-    beef_congee:     { id: 'beef_congee',     name: '碎牛粥',     price: 21, isFinished: true,  canCool: true,  canSeason: true,  unlockDay: 2 },
-    radish_cake:     { id: 'radish_cake',     name: '蒸蘿蔔糕',   price: 9,  isFinished: true,  canCool: false, canSeason: true,  unlockDay: 2 },
-    topping_century: { id: 'topping_century', name: '皮蛋瘦肉',   price: 0,  isFinished: false, unlockDay: 3 },
-    century_congee:  { id: 'century_congee',  name: '皮蛋瘦肉粥', price: 23, isFinished: true,  canCool: true,  canSeason: true,  unlockDay: 3 },
-    soymilk:         { id: 'soymilk',         name: '熱豆漿',     price: 7,  isFinished: true,  canCool: false, canSeason: false, unlockDay: 3 },
-    rice_roll:       { id: 'rice_roll',       name: '白腸粉皮',   price: 0,  isFinished: false, unlockDay: 4 },
-    zhaliang:        { id: 'zhaliang',        name: '炸兩',       price: 12, isFinished: true,  canCool: false, canSeason: true,  unlockDay: 4 },
-    condiments:      { id: 'condiments',      name: '醬油胡椒',   price: 0,  isFinished: false, unlockDay: 5 }
+    empty_bowl:      { id: 'empty_bowl',      name: 'Empty bowl',       price: 0,  isFinished: false },
+    plain_congee:    { id: 'plain_congee',    name: 'Plain congee',     price: 10, isFinished: true,  canCool: true,  canSeason: true,  unlockDay: 1 },
+    youtiao:         { id: 'youtiao',         name: 'Youtiao',          price: 10, isFinished: true,  canCool: false, canSeason: false, unlockDay: 1 },
+    topping_beef:    { id: 'topping_beef',    name: 'Minced beef',      price: 0,  isFinished: false, unlockDay: 2 },
+    beef_congee:     { id: 'beef_congee',     name: 'Beef congee',      price: 21, isFinished: true,  canCool: true,  canSeason: true,  unlockDay: 2 },
+    radish_cake:     { id: 'radish_cake',     name: 'Radish cake',      price: 9,  isFinished: true,  canCool: false, canSeason: true,  unlockDay: 2 },
+    topping_century: { id: 'topping_century', name: 'Century egg & pork', price: 0, isFinished: false, unlockDay: 3 },
+    century_congee:  { id: 'century_congee',  name: 'Century egg congee', price: 23, isFinished: true, canCool: true,  canSeason: true,  unlockDay: 3 },
+    soymilk:         { id: 'soymilk',         name: 'Hot soy milk',     price: 7,  isFinished: true,  canCool: false, canSeason: false, unlockDay: 3 },
+    rice_roll:       { id: 'rice_roll',       name: 'Rice noodle sheet', price: 0, isFinished: false, unlockDay: 4 },
+    zhaliang:        { id: 'zhaliang',        name: 'Zhaliang',         price: 12, isFinished: true,  canCool: false, canSeason: true,  unlockDay: 4 },
+    condiments:      { id: 'condiments',      name: 'Soy sauce & pepper', price: 0, isFinished: false, unlockDay: 5 }
   },
 
   // 下半部檔口操作台（分 3 大功能區 + 大中小比例層次 + 嚴格零重疊）

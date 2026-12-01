@@ -8,15 +8,15 @@
 
   // Marco 真人配音：key 係台詞原文，開始顯示該句就完整播放；玩家再點擊就淡出
   const MARCO_VOICE_LINES = {
-    '餐具同醬汁係邊度𢲡？': 'assets/audio/voice/marco_01_tableware.m4a?v=2',
-    '哎！呢張就係落單紙！記低食咩、計數，伙計同熟客就靠呢張維持呢度嘅節奏！好易睇！': 'assets/audio/voice/marco_02_order_paper.m4a?v=2',
-    '哇，咁早已經好多公公婆婆係度食野': 'assets/audio/voice/marco_03_elder_eating.m4a?v=2',
-    '冇Menu或者Qrcode睇有咩食嘅咩？': 'assets/audio/voice/marco_04_menu_qr.m4a?v=2',
-    '構成呢個以長者為中心嘅服務系統！呢啲保留落嚟嘅習慣，正正就係配合長者日常需要！': 'assets/audio/voice/marco_05_elder_system.m4a?v=2',
-    '哦！原來淨係手工食物都唔夠，呢啲空間同大家嘅習慣，都係成個長者為中心系統入面好重要嘅一環！': 'assets/audio/voice/marco_06_handmade_space.m4a?v=2',
-    '哇！原來吸管係呢度㗎！又係自己搵、自己拎！': 'assets/audio/voice/marco_07_straw.m4a?v=2',
-    '所以就係咁！由食物、自助拎餐具吸管、大隻字落單紙，再到現金同八達通呢啲簡單付款方式，一環扣一環，': 'assets/audio/voice/marco_10_full_chain.m4a?v=2',
-    '你睇！呢度有好多款粥、生滾粥、腸粉、蒸糕同糖水！': 'assets/audio/voice/marco_09_food_variety.m4a?v=2'
+    'Where do I get cutlery and sauce?': 'assets/audio/voice/marco_01_tableware.m4a?v=2',
+    'Hey! This is the order slip! What you’re having, the bill — staff and regulars keep the whole place running on these! So easy to read!': 'assets/audio/voice/marco_02_order_paper.m4a?v=2',
+    'Wow, so many grandpas and grandmas are already eating this early.': 'assets/audio/voice/marco_03_elder_eating.m4a?v=2',
+    'Isn’t there a menu? Or a QR code to see what’s on offer?': 'assets/audio/voice/marco_04_menu_qr.m4a?v=2',
+    'Together they form a service system centred on older people. These habits have survived because they fit the way older customers live.': 'assets/audio/voice/marco_05_elder_system.m4a?v=2',
+    'Oh! So handmade food alone isn’t enough — these spaces and shared habits are just as important in a system built around older people!': 'assets/audio/voice/marco_06_handmade_space.m4a?v=2',
+    'Wow, so the straws are over here! Again — you find them and take them yourself!': 'assets/audio/voice/marco_07_straw.m4a?v=2',
+    'So that’s it! The food, helping yourself to cutlery and straws, the big-lettered order slips, then cash and Octopus — simple payment, one link after another.': 'assets/audio/voice/marco_10_full_chain.m4a?v=2',
+    'Look! They’ve got all kinds of congee — plain, made-to-order, rice rolls, steamed cakes and sweet soups!': 'assets/audio/voice/marco_09_food_variety.m4a?v=2'
   };
   function playMarcoVoice(text) {
     const src = MARCO_VOICE_LINES[text];
@@ -116,7 +116,7 @@
       const on = window.SOUND.isEnabled ? window.SOUND.isEnabled() : true;
       btnSound.dataset.sound = on ? 'on' : 'off';
       btnSound.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btnSound.setAttribute('aria-label', on ? '關閉音效' : '開啟音效');
+      btnSound.setAttribute('aria-label', on ? 'Mute sound' : 'Unmute sound');
     };
     btnSound?.addEventListener('click', () => {
       window.SOUND.unlock();
@@ -200,7 +200,7 @@
     window.SOUND.preloadVoiceLines(srcs, () => {}).then(() => {
       ready = true;
       btn.disabled = false;
-      btn.textContent = '開始遊戲 ▾';
+      btn.textContent = 'Start ▾';
     });
   }
 
@@ -252,26 +252,26 @@
   const INTRO_SCENES = [
     {
       bg: 'assets/intro_storefront.jpg?v=32',
-      chip: '☀ 6:30 AM · 坤記粥店門口',
+      chip: '☀ 6:30 AM · Outside Kwan Kee Congee Shop',
       showStudent: true,
       lines: [
         {
           speaker: 'Marco',
           role: 'student',
           voiceChar: 'student',
-          text: '宜家朝早6:30am已經開左門？'
+          text: 'It’s only 6:30 in the morning and they’re already open?'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           voiceChar: 'neighbor',
-          text: '係啊，因為長者都習慣左朝早呢個時間黎飲早茶，咁多年都係咁，長久落黎香港呢類嘅早茶店就會因應長者嘅習慣營業。'
+          text: 'Aye. Us older folks have always come for morning tea at this hour. It’s been that way for years, so shops like this in Hong Kong open early to fit our routine.'
         }
       ]
     },
     {
       bg: 'assets/intro_signboard.jpg?v=36',
-      chip: '坤記 · 創於 1950',
+      chip: 'Kwan Kee · Established 1950',
       showStudent: false,
       autoHoldMs: 2100,
       playFootstepsMs: 2000,
@@ -279,61 +279,61 @@
     },
     {
       bg: 'assets/intro_interior_real.jpg?v=36',
-      chip: '☀ 6:35 AM · 坤記店內',
+      chip: '☀ 6:35 AM · Inside Kwan Kee',
       showStudent: true,
       lines: [
         {
           speaker: 'Marco',
           role: 'student',
           voiceChar: 'student',
-          text: '哇，咁早已經好多公公婆婆係度食野'
+          text: 'Wow, so many grandpas and grandmas are already eating this early.'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           voiceChar: 'neighbor',
-          text: '係啊，呢類早茶店已經成為長者佢哋嘅生活日常和鄰里活動空間，會時常約埋朋友好早過黎食早茶'
+          text: 'Aye. Places like this have become part of our daily routine — a neighbourhood hangout. We arrange to meet friends here early for morning tea.'
         }
       ]
     },
     {
       bg: 'assets/intro_menu_wall.jpg?v=37',
-      chip: '☀ 6:36 AM · 牆上大字餐牌',
+      chip: '☀ 6:36 AM · The big menu on the wall',
       showStudent: true,
       lines: [
         {
           speaker: 'Marco',
           role: 'student',
           voiceChar: 'student',
-          text: '冇Menu或者Qrcode睇有咩食嘅咩？'
+          text: 'Isn’t there a menu? Or a QR code to see what’s on offer?'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
-          text: '後生仔，我地咁多年係度邊使睇呢d架，如果真系吾記得左咪睇返牆上面有乜食就得咯。'
+          text: 'Lad, we’ve been coming here for years — we don’t need any of that. If you forget what they serve, just look at the wall.'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
-          text: '你睇，大大隻字幾容易睇，宜家個d餐廳嘅菜單我地邊睇得明啊？'
+          text: 'Look — big bold characters, easy to read. How are we supposed to make sense of menus in those new restaurants?'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
-          text: '個環境又吾習慣，有乜食又睇吾明，食落都吾舒服。'
+          text: 'The places feel unfamiliar, we can’t read what’s on offer, and the food just doesn’t sit right.'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
-          text: '呢度咪幾好，老闆我識左幾十年架啦。'
+          text: 'This place suits us. I’ve known the owner for decades.'
         }
       ]
     }
@@ -343,7 +343,7 @@
     {
       bg: 'assets/outro_condiments.jpg?v=42',
       bgPos: '20% 100%',
-      chip: '☀ 7:15 AM · 檯面自助餐具與醬汁',
+      chip: '☀ 7:15 AM · Help-yourself cutlery and sauces',
       showStudent: true,
       showElderOnStart: true,
       lines: [
@@ -352,35 +352,35 @@
           role: 'student',
           showElder: true,
           voiceChar: 'student',
-          text: '餐具同醬汁係邊度𢲡？'
+          text: 'Where do I get cutlery and sauce?'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
-          text: '哈哈！呢啲全部都係自己去㗎！呢度唔會逐樣幫你擺到埋你面前㗎～'
+          text: 'Haha! You help yourself to all of it. Nobody’s going to lay it out in front of you here.'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
-          text: '就係呢啲碎碎嘅習慣，先留住咁我地呢d習慣左嘅老人咋！'
+          text: 'It’s these little habits that keep old regulars like us coming back!'
         },
         {
           speaker: 'Marco',
           role: 'student',
           showElder: true,
           voiceChar: 'student',
-          text: '哦！原來淨係手工食物都唔夠，呢啲空間同大家嘅習慣，都係成個長者為中心系統入面好重要嘅一環！'
+          text: 'Oh! So handmade food alone isn’t enough — these spaces and shared habits are just as important in a system built around older people!'
         }
       ]
     },
     {
       bg: 'assets/outro_straw_can.jpg?v=44',
       bgPos: '50% 50%',
-      chip: '☀ 7:18 AM · 牆邊可樂罐吸管筒',
+      chip: '☀ 7:18 AM · The straw tin by the wall',
       showStudent: true,
       showElderOnStart: true,
       lines: [
@@ -389,28 +389,28 @@
           role: 'student',
           showElder: true,
           voiceChar: 'student',
-          text: '哇！原來吸管係呢度㗎！又係自己搵、自己拎！'
+          text: 'Wow, so the straws are over here! Again — you find them and take them yourself!'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
-          text: '係呀！呢啲細細個位都無人特登同你講，但大家嚟耐咗就知。'
+          text: 'Aye! Nobody ever points these little things out. You just learn them after coming here long enough.'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
-          text: '呢啲隱藏嘅習慣你地後生吾知，但係你黎多幾次就知道，'
+          text: 'You youngsters don’t know these hidden habits yet, but come a few more times and you will.'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
-          text: '我地黎黎去去都係呢班客過黎食野，亦都係呢個熟悉嘅環境先俾到我地親切感。'
+          text: 'It’s always the same crowd here, and it’s this familiar place that makes us feel at home.'
         }
       ]
     },
@@ -422,10 +422,10 @@
       showElderOnStart: false,
       lines: [
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           voiceChar: 'neighbor',
-          text: '吃完了 好滿足。'
+          text: 'That was a good meal. Properly satisfying.'
         }
       ]
     },
@@ -433,7 +433,7 @@
       fadeWhite: true,
       bg: 'assets/outro_receipt.jpg?v=45',
       bgPos: '50% 50%',
-      chip: '☀ 7:22 AM · 手寫落單紙',
+      chip: '☀ 7:22 AM · The handwritten order slip',
       showStudent: true,
       showElderOnStart: true,
       lines: [
@@ -442,44 +442,44 @@
           role: 'student',
           showElder: true,
           voiceChar: 'student',
-          text: '哎！呢張就係落單紙！記低食咩、計數，伙計同熟客就靠呢張維持呢度嘅節奏！好易睇！'
+          text: 'Hey! This is the order slip! What you’re having, the bill — staff and regulars keep the whole place running on these! So easy to read!'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
-          text: '係呀！呢張單睇落好簡單，但大家一睇就知，熟客仲有習慣寫低，'
+          text: 'Aye! Looks simple enough, but everyone knows what it means — regulars even have their usual written down.'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
-          text: '大大隻字，一眼就明，吾似宜家啲電子單，睇到眼都花！'
+          text: 'Big characters, clear at a glance — not like those digital orders today that make your eyes swim!'
         }
       ]
     },
     {
       bg: 'assets/outro_pay_1.jpg?v=47',
       bgPos: '50% 50%',
-      chip: '☀ 7:25 AM · 現金結賬',
+      chip: '☀ 7:25 AM · Paying in cash',
       showStudent: true,
       showElderOnStart: true,
       lines: [
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
-          text: '呢度都係用現金同八達通多，而家啲 Alipay 電子支付乜鬼，我哋邊識呀！好複雜！'
+          text: 'Most people here still pay in cash or with an Octopus card. All this Alipay business — how would we know how to use it? Far too complicated!'
         },
         {
-          speaker: '阿伯',
+          speaker: 'Uncle Chan',
           role: 'elder',
           showElder: true,
           voiceChar: 'uncle_chan',
-          text: '呢間鋪咁多年都係咁，我哋老人又唔想搞咁多新花臣！'
+          text: 'This shop’s been like this for years, and us old folks don’t want any fancy new tricks!'
         }
       ]
     },
@@ -488,7 +488,7 @@
       playCashSfx: true,
       bg: 'assets/outro_pay_2.jpg?v=47',
       bgPos: '50% 50%',
-      chip: '☀ 7:25 AM · 現金結賬',
+      chip: '☀ 7:25 AM · Paying in cash',
       showStudent: true,
       showElderOnStart: true,
       lines: [
@@ -497,14 +497,14 @@
           role: 'student',
           showElder: true,
           voiceChar: 'student',
-          text: '所以就係咁！由食物、自助拎餐具吸管、大隻字落單紙，再到現金同八達通呢啲簡單付款方式，一環扣一環，'
+          text: 'So that’s it! The food, helping yourself to cutlery and straws, the big-lettered order slips, then cash and Octopus — simple payment, one link after another.'
         },
         {
           speaker: 'Marco',
           role: 'student',
           showElder: true,
           voiceChar: 'student',
-          text: '構成呢個以長者為中心嘅服務系統！呢啲保留落嚟嘅習慣，正正就係配合長者日常需要！'
+          text: 'Together they form a service system centred on older people. These habits have survived because they fit the way older customers live.'
         }
       ]
     },
@@ -516,11 +516,11 @@
       showStudent: false,
       showElderOnStart: false,
       epilogueParagraphs: [
-        '我選擇以第一人稱視角走進早茶店現場，不單純停留在旁觀環境布局，而是沉浸式地踏進這個充滿日常氣息的空間。',
-        '透過親身駐場觀察、拍攝影像、記錄長者之間的互動節奏，以及手作食物的製作流程，我不再只片面看店內保留了哪些舊式裝潢、傳統元素。',
-        '相反，我透過持續的現場紀錄、活動軌跡觀察、細節分類，慢慢理解：<br>這些看似零散的環境、食物、人際習慣，如何互相疊加、互相配合，<br>共同建構出一個以長者需求為核心的非正式社區服務空間。',
-        '我亦從手工食物、老舖運作節律切入，推敲這些傳統細節的存在意義，解讀它們如何支撐長者的日常停留、社交與生活節奏。',
-        '最後，我透過簡單的故事敘述與互動網站形式，<br>把原本單一、表面、獨立的空間元素重新整合為一套完整的空間邏輯，<br>用以證明：這間早茶店，不只是飲食場所，<br>更是由長者生活習慣、空間設計、傳統飲食文化共同養成、以長者為中心的社區系統。'
+        'I chose to enter the tea shop in the first person — not merely to observe its layout from the outside, but to step into a space steeped in everyday life.',
+        'Through on-site observation, photography, and documentation of the rhythms of interaction among older customers and the processes behind handmade food, I moved beyond a partial reading of which old fittings and traditional elements the shop has retained.',
+        'Instead, through sustained field documentation, observation of movement patterns and the classification of details, I came to understand how these seemingly disparate elements — the environment, the food, the habits of sociability — layer onto and reinforce one another, <br>together constituting an informal community service space centred on the needs of older people.',
+        'I also approached the shop through its handmade food and the rhythm of its daily operation, interrogating the meaning of these traditional details and interpreting how they sustain older customers’ lingering, socialising and everyday pace of life.',
+        'Finally, through straightforward storytelling and an interactive website, <br>I have re-integrated these once isolated, surface-level spatial elements into a coherent spatial logic, <br>in order to demonstrate that this tea shop is not merely a place to eat, <br>but a community system centred on older people, shaped jointly by their habits of daily life, the design of space and traditional food culture.'
       ],
       lines: []
     }
@@ -917,37 +917,37 @@
       speaker: 'Marco',
       role: 'student',
       voiceChar: 'student',
-      text: '你睇！呢度有好多款粥、生滾粥、腸粉、蒸糕同糖水！'
+      text: 'Look! They’ve got all kinds of congee — plain, made-to-order, rice rolls, steamed cakes and sweet soups!'
     },
     {
       speaker: 'Marco',
       role: 'student',
       voiceChar: 'student',
-      text: '呢啲食物夠腍，又會切開細件，'
+      text: 'The food is soft, and they cut it into small pieces —'
     },
     {
       speaker: 'Marco',
       role: 'student',
       voiceChar: 'student',
-      text: '好適合咬口唔好嘅長者。'
+      text: 'perfect for older people who have trouble chewing.'
     },
     {
-      speaker: '阿伯',
+      speaker: 'Uncle Chan',
       role: 'elder',
       voiceChar: 'uncle_chan',
-      text: '係呀！我日日都嚟㗎！'
+      text: 'That’s right! I’m here every day!'
     },
     {
-      speaker: '阿伯',
+      speaker: 'Uncle Chan',
       role: 'elder',
       voiceChar: 'uncle_chan',
-      text: '粥腍卜卜，腸粉滑捋捋，'
+      text: 'The congee’s nice and soft, the rice rolls slip down easy —'
     },
     {
-      speaker: '阿伯',
+      speaker: 'Uncle Chan',
       role: 'elder',
       voiceChar: 'uncle_chan',
-      text: '大概淨係呢啲舖頭先啱我哋班老野口味！'
+      text: 'only a place like this still suits our old tastes!'
     }
   ];
 
@@ -972,7 +972,7 @@
     const studentActor = spawnCustomer({
       id: 'stage_intro_student',
       charId: 'student',
-      name: '學生',
+      name: 'Student',
       isUsualOrder: true,
       order: [],
       arrivalLines: []
@@ -980,7 +980,7 @@
     const elderActor = spawnCustomer({
       id: 'stage_intro_elder',
       charId: 'uncle_chan',
-      name: '長者',
+      name: 'Elder',
       isUsualOrder: true,
       order: [],
       arrivalLines: []
@@ -1186,7 +1186,7 @@
       div.style.width = `${st.w}%`;
       div.style.height = `${st.h}%`;
 
-      const zoneNames = { congee: '粥區', prep: '備餐區', drink: '蒸飲區' };
+      const zoneNames = { congee: 'Congee', prep: 'Prep', drink: 'Steam & drinks' };
       const debugBadge = `<span class="station-debug-badge">[${zoneNames[st.zone] || ''}] ${st.id}</span>`;
       const propHTML = window.SPRITE_LIB.renderStationPropHTML(st);
 
@@ -1440,7 +1440,7 @@
             }
           }
           const condTag = (o.needCondiment && !o.served)
-            ? `<span class="order-condiment-tag" title="加醬油胡椒">${window.SPRITE_LIB.renderItemHTML('condiments', { sizeClass: 'sprite-sm' })}</span>`
+            ? `<span class="order-condiment-tag" title="Add soy sauce and pepper">${window.SPRITE_LIB.renderItemHTML('condiments', { sizeClass: 'sprite-sm' })}</span>`
             : '';
           return `
             <div class="order-icon-item ${o.served ? 'is-done' : ''}">
@@ -1478,7 +1478,7 @@
         btn.type = 'button';
         btn.className = 'coin-collect-btn';
         btn.dataset.coinUid = String(actor.uid);
-        btn.setAttribute('aria-label', '收款');
+        btn.setAttribute('aria-label', 'Collect payment');
         btn.style.left = `${actor.xPct}%`;
         btn.innerHTML = window.SPRITE_LIB.renderCoinsSVG();
         btn.addEventListener('pointerdown', (e) => {
@@ -2237,23 +2237,23 @@
   const FOOD_CARDS = {
     congee: {
       images: ['assets/cards/card_congee.jpg?v=40'],
-      title: '明火白粥 · 軟綿暖胃',
-      desc: '每日清晨以大鍋明火熬煮至米花綿滑，無需費力咀嚼，最啱牙口弱同胃寒嘅長者暖身暖胃，係老港早茶最安穩嘅第一口溫度。'
+      title: 'Plain Congee · Soft and Warming',
+      desc: 'Simmered over an open flame every morning until the rice breaks down into a silky porridge. No effort required to chew — the gentlest first warmth of the day for anyone with weak teeth or a cold stomach, and the most reassuring first taste of an old Hong Kong breakfast.'
     },
     youtiao: {
       images: ['assets/cards/card_youtiao.jpg?v=41'],
-      title: '即炸油炸鬼 · 酥香鬆化',
-      desc: '每日即場落鑊炸至金黃鬆化，配一碗綿滑明火白粥點食，外酥內軟、浸粥唔嚡口，係老港人由細食到大嘅清晨好拍檔。'
+      title: 'Fresh-Fried Youtiao · Crisp and Light',
+      desc: 'Fried to a golden crisp throughout the day, then dipped in smooth plain congee. Crisp outside, soft within, and never tough when soaked — the morning companion old Hong Kongers have grown up with.'
     },
     soymilk: {
       images: ['assets/cards/card_soymilk.jpg?v=40'],
-      title: '自製鮮豆漿 · 醇香微溫',
-      desc: '街坊老店每日自家磨煮嘅熱豆漿，清甜唔膩、容易消化；一杯幾蚊雞，既補充營養，又係老人家朝早慢慢歎茶傾偈嘅老拍檔。'
+      title: 'House-Made Soy Milk · Mellow and Warm',
+      desc: 'Ground and simmered in-house every day at this neighbourhood shop: gently sweet, never heavy, and easy to digest. A few dollars a cup — nourishment, and an old friend for elders lingering over tea and conversation.'
     },
     zhaliang: {
       images: ['assets/cards/card_zhaliang_1.jpg?v=40', 'assets/cards/card_zhaliang_2.jpg?v=40'],
-      title: '即捲炸兩 · 外滑內酥',
-      desc: '師傅每日即場將油炸鬼捲入滑溜白腸粉皮、切段再淋上甜豉油與麻醬；軟滑腸粉包住酥脆油器，既保留手工鑊氣，長者食落亦唔會太硬嚡口。'
+      title: 'Fresh Zhaliang · Silky Outside, Crisp Within',
+      desc: 'The cook wraps a fresh youtiao in a silky rice-noodle sheet, cuts it into pieces and finishes it with sweet soy and sesame paste. A soft rice roll around a crisp fried dough — handmade wok warmth that older customers can still bite into without trouble.'
     }
   };
 
@@ -2680,15 +2680,15 @@
 
   function openDaySummary() {
     const dayCfg = LEVELS[state.dayIndex];
-    document.getElementById('receipt-day').textContent = LEVELS.length === 1 ? '今朝早市打烊' : `第 ${dayCfg.dayNumber} 日打烊`;
+    document.getElementById('receipt-day').textContent = LEVELS.length === 1 ? 'Morning service closed' : `Day ${dayCfg.dayNumber} closed`;
 
     const quotesList = document.getElementById('receipt-quotes');
-    const quotes = state.memoryQuotes.length > 0 ? state.memoryQuotes : ['「今朝街坊個個都飲完熱粥先慢慢行開。」'];
+    const quotes = state.memoryQuotes.length > 0 ? state.memoryQuotes : ['“Every regular finished a hot bowl before drifting off this morning.”'];
     quotesList.innerHTML = quotes.map(q => `<li>${q}</li>`).join('');
 
     const rowsEl = document.getElementById('receipt-ledger-rows');
     let totalCost = 0;
-    let html = `<div class="ledger-row income"><span>現金營業額（${state.totalServed} 位街坊）</span><span>+$${state.dayEarnings}</span></div>`;
+    let html = `<div class="ledger-row income"><span>Cash takings (${state.totalServed} customers)</span><span>+$${state.dayEarnings}</span></div>`;
     dayCfg.fixedExpenses.forEach(exp => {
       totalCost += exp.amount;
       html += `<div class="ledger-row ${exp.isWarning ? 'warning' : 'expense'}"><span>${exp.label}</span><span>-$${exp.amount}</span></div>`;
@@ -2697,7 +2697,7 @@
 
     const net = state.dayEarnings - totalCost;
     document.getElementById('receipt-total').innerHTML = `
-      <span>今日淨結餘</span>
+      <span>Net balance today</span>
       <span style="color:${net <= 10 ? '#b91c1c' : '#166534'};">${net >= 0 ? `$${net}` : `-$${Math.abs(net)}`}</span>
     `;
 
@@ -2715,10 +2715,10 @@
     btn.type = 'button';
     btn.className = 'primary-btn';
     if (state.dayIndex < LEVELS.length - 1) {
-      btn.textContent = '聽朝繼續開檔';
+      btn.textContent = 'Open again tomorrow';
       btn.addEventListener('click', () => startDay(state.dayIndex + 1));
     } else {
-      btn.textContent = '再玩一次';
+      btn.textContent = 'Play again';
       btn.addEventListener('click', () => startDay(0));
     }
     actionsEl.appendChild(btn);
@@ -2801,8 +2801,8 @@
     document.getElementById('btn-tuner-copy')?.addEventListener('click', () => {
       navigator.clipboard?.writeText(elReadout.textContent).catch(() => {});
       const btn = document.getElementById('btn-tuner-copy');
-      btn.textContent = '已複製!';
-      setTimeout(() => { btn.textContent = '複製參數'; }, 1200);
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Copy settings'; }, 1200);
     });
 
     apply();
@@ -2852,7 +2852,7 @@
         const a = state.actors.find(x => x.phase !== 'leaving');
         if (!a) return;
         a.storyStage = 'arrival';
-        a.arrivalLines = [text, '點任何空白背景都可以直接下一句！'];
+        a.arrivalLines = [text, 'Tap anywhere on the background to continue.'];
         a.storyIndex = 0;
         state.activeSpeakerUid = a.uid;
         startTypewriter(a, text);

@@ -1,14 +1,14 @@
 ﻿<!DOCTYPE html>
-<html lang="zh-Hant-HK">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="一碗早茶" />
+  <meta name="apple-mobile-web-app-title" content="A Bowl of Morning Tea" />
   <link rel="manifest" href="manifest.json" />
-  <title>一碗早茶 · 老港粥店</title>
-  <link rel="stylesheet" href="styles/game.css?v=53" />
+  <title>A Bowl of Morning Tea · An Old Hong Kong Congee Shop</title>
+  <link rel="stylesheet" href="styles/game.css?v=55" />
     <style>
       .orientation-warning {
         position: fixed;
@@ -32,7 +32,7 @@
       <!-- ULTRA-SUBTLE TOP HUD (Icons & numbers only, opacity 0.85) -->
       <header class="hud-bar">
         <div class="hud-left">
-          <div class="hud-pill hud-day" id="hud-day">☀ 朝早</div>
+          <div class="hud-pill hud-day" id="hud-day">☀ Morning</div>
         </div>
       </header>
 
@@ -45,16 +45,16 @@
       <!-- POETIC DAY TRANSITION BANNER (Fades gently on day start) -->
 
       <!-- LAYER 2: DYNAMIC CUSTOMER ACTORS (Behind foreground counter) -->
-      <section class="customer-zone" id="customer-zone" aria-label="出餐窗口"></section>
+      <section class="customer-zone" id="customer-zone" aria-label="Serving window"></section>
 
       <!-- LAYER 3: FOREGROUND COUNTER OVERLAY (Covers customer lower body) -->
       <img id="counter-fg-img" class="counter-fg-img" src="assets/counter_fg.png?v=7" alt="" draggable="false" />
 
       <!-- LAYER 4: ZERO-TEXT WATERCOLOR WORKSTATIONS -->
-      <section class="counter-zone" id="counter-zone" aria-label="檔口檯面"></section>
+      <section class="counter-zone" id="counter-zone" aria-label="Counter stations"></section>
 
       <!-- LAYER 5: DEDICATED HIGH-Z COINS LAYER (Always clickable above counter!) -->
-      <div id="coins-layer" class="coins-layer" aria-label="檯面零錢"></div>
+      <div id="coins-layer" class="coins-layer" aria-label="Coins on the counter"></div>
 
       <!-- ANIMATED VISUAL HAND TUTORIAL OVERLAY -->
       <div id="tutorial-layer" class="tutorial-layer hidden" aria-hidden="true">
@@ -70,44 +70,44 @@
       <!-- LIVE LAYOUT & SCALE TUNER PANEL (Toggle via 🎛 or 'D') -->
       <aside id="tuner-panel" class="tuner-panel hidden">
         <div class="tuner-head">
-          <span>🎛 畫面位置微調面板</span>
+          <span>🎛 Layout fine-tuning</span>
           <button type="button" id="btn-tuner-close" class="tuner-close">✕</button>
         </div>
         <div class="tuner-group">
-          <div class="tuner-title">前景吧台 (counter_fg)</div>
-          <label>縮放 <input type="range" id="tune-fg-scale" min="0.70" max="2.00" step="0.01" value="1.07" /><span id="val-fg-scale">1.07</span></label>
-          <label>上下 <input type="range" id="tune-fg-y" min="-40" max="45" step="0.5" value="20" /><span id="val-fg-y">20%</span></label>
-          <label>左右 <input type="range" id="tune-fg-x" min="-25" max="25" step="0.5" value="0" /><span id="val-fg-x">0%</span></label>
+          <div class="tuner-title">Foreground counter (counter_fg)</div>
+          <label>Scale <input type="range" id="tune-fg-scale" min="0.70" max="2.00" step="0.01" value="1.07" /><span id="val-fg-scale">1.07</span></label>
+          <label>Vertical <input type="range" id="tune-fg-y" min="-40" max="45" step="0.5" value="20" /><span id="val-fg-y">20%</span></label>
+          <label>Horizontal <input type="range" id="tune-fg-x" min="-25" max="25" step="0.5" value="0" /><span id="val-fg-x">0%</span></label>
         </div>
         <div class="tuner-group">
-          <div class="tuner-title">遠景背景 (bg)</div>
-          <label>縮放 <input type="range" id="tune-bg-scale" min="0.80" max="1.80" step="0.01" value="1.00" /><span id="val-bg-scale">1.00</span></label>
-          <label>上下 <input type="range" id="tune-bg-y" min="-35" max="35" step="0.5" value="-11" /><span id="val-bg-y">-11%</span></label>
+          <div class="tuner-title">Background (bg)</div>
+          <label>Scale <input type="range" id="tune-bg-scale" min="0.80" max="1.80" step="0.01" value="1.00" /><span id="val-bg-scale">1.00</span></label>
+          <label>Vertical <input type="range" id="tune-bg-y" min="-35" max="35" step="0.5" value="-11" /><span id="val-bg-y">-11%</span></label>
         </div>
         <div class="tuner-group">
-          <div class="tuner-title">顧客與檯面</div>
-          <label>顧客腳底線 <input type="range" id="tune-cust-h" min="35" max="85" step="1" value="64" /><span id="val-cust-h">64%</span></label>
-          <label>顧客大小 <input type="range" id="tune-cust-w" min="30" max="120" step="1" value="102" /><span id="val-cust-w">102%</span></label>
-          <label>檯面器具上下 <input type="range" id="tune-cnt-top" min="35" max="78" step="1" value="55" /><span id="val-cnt-top">55%</span></label>
+          <div class="tuner-title">Customers &amp; counter</div>
+          <label>Customer baseline <input type="range" id="tune-cust-h" min="35" max="85" step="1" value="64" /><span id="val-cust-h">64%</span></label>
+          <label>Customer size <input type="range" id="tune-cust-w" min="30" max="120" step="1" value="102" /><span id="val-cust-w">102%</span></label>
+          <label>Counter props Y <input type="range" id="tune-cnt-top" min="35" max="78" step="1" value="55" /><span id="val-cnt-top">55%</span></label>
         </div>
         <div class="tuner-actions">
-          <button type="button" id="btn-tuner-hitbox" class="tuner-btn">熱區框</button>
-          <button type="button" id="btn-tuner-reset" class="tuner-btn">重設</button>
-          <button type="button" id="btn-tuner-copy" class="tuner-btn primary">複製參數</button>
+          <button type="button" id="btn-tuner-hitbox" class="tuner-btn">Hitboxes</button>
+          <button type="button" id="btn-tuner-reset" class="tuner-btn">Reset</button>
+          <button type="button" id="btn-tuner-copy" class="tuner-btn primary">Copy settings</button>
         </div>
         <pre id="tuner-readout" class="tuner-readout"></pre>
       </aside>
 
       <!-- OPENING CUTSCENE (打開即進入：店門口全景 -> 招牌 -> 店內實景) -->
-      <div id="intro-cutscene" class="intro-cutscene" aria-label="開場動畫">
+      <div id="intro-cutscene" class="intro-cutscene" aria-label="Opening sequence">
         <img class="intro-bg-img" src="assets/intro_storefront.jpg?v=32" alt="" draggable="false" />
         <div class="intro-vignette"></div>
-        <div class="intro-time-chip" id="intro-time-chip">☀ 6:30 AM · 坤記粥店門口</div>
+        <div class="intro-time-chip" id="intro-time-chip">☀ 6:30 AM · Outside Kwan Kee Congee Shop</div>
         <div class="intro-char-wrap" id="intro-char-wrap">
           <img class="intro-char-img" src="assets/chars/student_full.png?v=32" alt="Marco" draggable="false" />
         </div>
         <div class="intro-char-right is-hidden-scene" id="intro-char-right">
-          <img class="intro-char-img" src="assets/chars/uncle_chan_full.png?v=38" alt="阿伯" draggable="false" />
+          <img class="intro-char-img" src="assets/chars/uncle_chan_full.png?v=38" alt="Uncle Chan" draggable="false" />
         </div>
         <div class="intro-dialogue-box" id="intro-dialogue-box">
           <div class="intro-speaker-tag" id="intro-speaker-tag">Marco</div>
@@ -116,7 +116,7 @@
           </div>
         </div>
         <div class="intro-epilogue-card hidden" id="intro-epilogue-card">
-          <div class="epilogue-title">一碗早茶 · Morning Congee shop</div>
+          <div class="epilogue-title">A Bowl of Morning Tea · A Research Statement</div>
           <div class="epilogue-body" id="intro-epilogue-body"></div>
           <div class="epilogue-hint">continue ▾</div>
         </div>
@@ -124,7 +124,7 @@
       </div>
 
       <!-- STAGE INTRO DIALOGUE (第 5 幕：實機全食材吧台 + 正面學生與長者對話) -->
-      <div id="stage-intro-overlay" class="stage-intro-overlay hidden" aria-label="店內開場對話">
+      <div id="stage-intro-overlay" class="stage-intro-overlay hidden" aria-label="Opening dialogue inside the shop">
         <div class="intro-dialogue-box stage-dialogue-box" id="stage-dialogue-box">
           <div class="intro-speaker-tag" id="stage-speaker-tag">Marco</div>
           <div class="intro-dialogue-text">
@@ -134,7 +134,7 @@
       </div>
 
       <!-- FIRST-SERVE FULLSCREEN FOOD PHOTO OVERLAY (Click anywhere to continue) -->
-      <div id="overlay-food-card" class="overlay-backdrop food-card-backdrop hidden" aria-label="食物實景">
+      <div id="overlay-food-card" class="overlay-backdrop food-card-backdrop hidden" aria-label="Food photography">
         <div class="food-card-photos" id="food-card-photos"></div>
       </div>
 
@@ -143,7 +143,7 @@
         <div class="paper-card recipe-card">
           <div class="recipe-eq-list" id="recipe-eq-list"></div>
           <div class="recipe-close-wrap">
-            <button type="button" class="close-icon-btn" id="btn-close-recipe" aria-label="關閉">✕</button>
+            <button type="button" class="close-icon-btn" id="btn-close-recipe" aria-label="Close">✕</button>
           </div>
         </div>
       </div>
@@ -152,16 +152,16 @@
       <div id="overlay-summary" class="overlay-backdrop hidden">
         <div class="paper-card receipt-card">
           <div class="receipt-top">
-            <span class="receipt-shop">坤記粥店 · 日結賬單</span>
+            <span class="receipt-shop">Kwan Kee Congee Shop · Daily Receipt</span>
             <span class="receipt-day" id="receipt-day"></span>
           </div>
           <div class="receipt-body">
             <div class="receipt-col receipt-memories">
-              <h3>檔口碎語</h3>
+              <h3>Voices from the counter</h3>
               <ul id="receipt-quotes"></ul>
             </div>
             <div class="receipt-col receipt-ledger">
-              <h3>今日收支</h3>
+              <h3>Today’s takings</h3>
               <div class="ledger-rows" id="receipt-ledger-rows"></div>
               <div class="ledger-total" id="receipt-total"></div>
             </div>
@@ -172,7 +172,7 @@
       </div>
 
       <!-- 全域聲音開關：固定在畫面右上角，開場／遊戲／結局過場都見到 -->
-      <button type="button" class="sound-toggle" id="btn-sound" data-sound="on" aria-label="音效開關" aria-pressed="true">
+      <button type="button" class="sound-toggle" id="btn-sound" data-sound="on" aria-label="Sound" aria-pressed="true">
         <svg class="sound-ico sound-ico-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M4 9.4h3.1L12 5.5v13L7.1 14.6H4z" fill="currentColor" />
           <path d="M15.3 9.1a4 4 0 0 1 0 5.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
@@ -185,22 +185,22 @@
       </button>
 
       <!-- 開場語音預載：等配音緩衝完成 + 玩家手勢解鎖音訊，第一句先會即時出聲 -->
-      <div id="preload-overlay" class="preload-overlay hidden" role="dialog" aria-label="載入中">
+      <div id="preload-overlay" class="preload-overlay hidden" role="dialog" aria-label="Loading">
         <div class="preload-card">
-          <div class="preload-title">一碗早茶</div>
-          <button type="button" id="btn-preload-start" class="preload-start" disabled>載入中…</button>
+          <div class="preload-title">A Bowl of Morning Tea</div>
+          <button type="button" id="btn-preload-start" class="preload-start" disabled>Loading…</button>
         </div>
       </div>
 
     </div>
   </div>
 
-  <script src="js/config.js?v=39"></script>
+  <script src="js/config.js?v=40"></script>
   <script src="js/sprites.js?v=49"></script>
   <script src="js/audio.js?v=37"></script>
-  <script src="js/script_data.js?v=47"></script>
-  <script src="js/game.js?v=64"></script>
-    <div id="orientation-warning" class="orientation-warning">請橫向使用手機（橫屏）</div>
+  <script src="js/script_data.js?v=48"></script>
+  <script src="js/game.js?v=65"></script>
+    <div id="orientation-warning" class="orientation-warning">Please rotate your phone (landscape)</div>
 <script>
   function checkOrientation(){
     const warning=document.getElementById('orientation-warning');
@@ -210,7 +210,7 @@
       warning.style.display='none';
     }
   }
-  checkOrientation(); // 立即執行，避免 load 事件前（素材仍在下載）橫屏也短暫顯示提示
+  checkOrientation(); // Run immediately: assets may still be loading when `load` fires, which would flash the overlay in landscape
   window.addEventListener('load',checkOrientation);
   window.addEventListener('resize',checkOrientation);
   window.addEventListener('orientationchange',checkOrientation);
